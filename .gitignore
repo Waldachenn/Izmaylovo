@@ -4,6 +4,11 @@ __pycache__/
 # Build
 build/
 _build/
+/session.log
+
+# Local artwork and the retired prototype
+/Izmaylovo logo/
+/Izmaylovo.jpg
 
 # Local Steam Workshop projects and Wallpaper Engine resources
 /Wallpaper Engine/

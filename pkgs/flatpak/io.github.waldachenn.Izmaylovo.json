@@ -3,6 +3,7 @@
     "runtime": "org.gnome.Platform",
     "runtime-version": "50",
     "sdk": "org.gnome.Sdk",
+    "separate-locales": false,
     "command": "izmaylovo",
     "finish-args": [
         "--share=network",
@@ -39,6 +40,7 @@
         "/share/fish",
         "/share/gir-1.0",
         "/share/kde4",
+        "/share/locale/*/LC_MESSAGES/vlc.mo",
         "/share/man",
         "/share/vala",
         "/share/vlc",
@@ -142,10 +144,16 @@
                     "path": "../..",
                     "skip": [
                         ".git",
+                        ".agents",
+                        ".aws",
+                        ".codex",
+                        "session.log",
                         ".flatpak",
                         ".flatpak-builder",
                         ".venv",
                         "_build",
+                        "Izmaylovo.jpg",
+                        "Izmaylovo logo",
                         "Wallpaper Engine",
                         "build-flatpak",
                         ".ruff_cache"

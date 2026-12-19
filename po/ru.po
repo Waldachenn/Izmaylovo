@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Izmaylovo 0.8.0\n"
+"Project-Id-Version: Izmaylovo 1.0\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: ru\n"

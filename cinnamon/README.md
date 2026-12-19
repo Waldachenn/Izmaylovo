@@ -1,11 +1,11 @@
-# Izmaylovo 0.8.0 для Cinnamon 6.8
+# Izmaylovo 1.0 для Cinnamon 6.8
 
-В комплект входят Flatpak Izmaylovo 0.8.0 и совместимое расширение 0.6.1. Если расширение 0.6.1 уже установлено, достаточно обновить Flatpak. Поддерживается встроенный экран блокировки Cinnamon 6.8 на X11.
+В комплект входят Flatpak Izmaylovo 1.0 и совместимое расширение 0.6.1. Если расширение 0.6.1 уже установлено, достаточно обновить Flatpak. Поддерживается встроенный экран блокировки Cinnamon 6.8 на X11.
 
 Для установки из распакованного архива в его каталоге выполните
 
 ```sh
-flatpak install --user --bundle ./Izmaylovo-0.8.0.flatpak
+flatpak install --user --bundle ./Izmaylovo-1.0.flatpak
 /usr/bin/python3 cinnamon/install.py
 ```
 

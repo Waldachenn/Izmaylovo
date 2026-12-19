@@ -150,6 +150,23 @@ Alternatively, build and install it from the command line (run from the reposito
 make flatpak
 ```
 
+### Build a Cinnamon release
+
+Run the following from the project root with the submodule initialized, Flathub configured and the `ostree` CLI installed. Use a fresh directory for each build. This leaves the installed development version alone.
+
+```bash
+mkdir -p _build &&
+out=$(mktemp -d "$PWD/_build/release.XXXXXXXX") &&
+flatpak-builder --user --install-deps-from=flathub --jobs=4 \
+  --default-branch=stable --repo="$out/repo" "$out/app" \
+  pkgs/flatpak/io.github.waldachenn.Izmaylovo.json &&
+python3 tools/package-release.py "$out"
+```
+
+The scene renderer uses the FFmpeg headers and libraries built for VLC in `/app`. Mixing these headers with the SDK's libraries can break linking. Locale splitting is disabled so the standalone bundle contains the Russian translation.
+
+The packaging step checks the exported app, imports the bundle into a temporary repository and validates the ZIP before writing it to the output directory. Upload the resulting `Izmaylovo-<version>-Cinnamon.zip` to the corresponding GitHub release. The other files in the build directory are for local use.
+
 ## Wallpaper Engine scene preview (0.6.0 experiment)
 
 This standalone test opens a muted window at up to 30 FPS. It leaves the desktop,

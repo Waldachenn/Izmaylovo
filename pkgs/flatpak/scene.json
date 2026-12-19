@@ -5,6 +5,8 @@
     "config-opts": [
         "-DCMAKE_BUILD_TYPE=Release",
         "-DCMAKE_POLICY_VERSION_MINIMUM=3.12",
+        "-DFFMPEG_INCLUDE_DIR=/app/include",
+        "-DFFMPEG_LIBRARIES=/app/lib/libavcodec.so;/app/lib/libavformat.so;/app/lib/libavutil.so;/app/lib/libswscale.so;/app/lib/libswresample.so",
         "-DKISSFFT_STATIC=ON"
     ],
     "sources": [
