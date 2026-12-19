@@ -1,0 +1,7 @@
+#!@PYTHON@
+import sys
+
+sys.path.insert(0, '@pkgdatadir@')
+from izmaylovo.lock_player import main
+
+sys.exit(main())

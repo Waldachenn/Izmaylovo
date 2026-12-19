@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<component type="desktop-application">
+  <!--Created with jdAppStreamEdit 9.2-->
+  <id>io.github.waldachenn.Izmaylovo</id>
+  <name>Izmaylovo</name>
+  <summary>Video wallpaper for Linux</summary>
+  <developer id="io.github.waldachenn">
+    <name>Waldachenn</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>Play video wallpapers on Linux. Izmaylovo is an independent fork of Hidamari by Jeff Shee, focused on Cinnamon.</p>
+  </description>
+  <url type="homepage">https://github.com/Waldachenn/Izmaylovo</url>
+  <url type="bugtracker">https://github.com/Waldachenn/Izmaylovo/issues</url>
+  <categories>
+    <category>GTK</category>
+    <category>Utility</category>
+  </categories>
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </recommends>
+  <content_rating type="oars-1.1"/>
+  <launchable type="desktop-id">io.github.waldachenn.Izmaylovo.desktop</launchable>
+  <keywords>
+    <keyword>Live Wallpaper</keyword>
+    <keyword>Video Wallpaper</keyword>
+    <keyword>Wallpaper</keyword>
+  </keywords>
+</component>

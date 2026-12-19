@@ -1,7 +1,6 @@
-application_id = 'io.github.jeffshee.Hidamari'
-
-scalable_dir = join_paths('hicolor', 'scalable', 'apps')
-install_data(
-  join_paths(scalable_dir, ('@0@.svg').format(application_id)),
-  install_dir: join_paths(get_option('datadir'), 'icons', scalable_dir)
-)
+application_id = 'io.github.waldachenn.Izmaylovo'
+foreach size : ['32', '48', '64', '128', '256', '512']
+  icon_dir = join_paths('hicolor', size + 'x' + size, 'apps')
+  install_data(join_paths(icon_dir, application_id + '.png'),
+    install_dir: join_paths(get_option('datadir'), 'icons', icon_dir))
+endforeach

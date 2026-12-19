@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/waldachenn/Izmaylovo/icons/scalable/actions/">
+    <file alias="dice3-symbolic.svg">assets/icons/dice3-symbolic.svg</file>
+    <file alias="playback-symbolic.svg">assets/icons/playback-symbolic.svg</file>
+  </gresource>
+  <gresource prefix="/io/waldachenn/Izmaylovo">
+    <file alias="ru.svg">assets/icons/ru.svg</file>
+    <file alias="en.svg">assets/icons/en.svg</file>
+    <file alias="control.ui" preprocess="xml-stripblanks">assets/control.ui</file>
+  </gresource>
+</gresources>

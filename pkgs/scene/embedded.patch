@@ -1,0 +1,676 @@
+diff --git a/src/WallpaperEngine/Application/WallpaperApplication.cpp b/src/WallpaperEngine/Application/WallpaperApplication.cpp
+index c9107af..6687778 100644
+--- a/src/WallpaperEngine/Application/WallpaperApplication.cpp
++++ b/src/WallpaperEngine/Application/WallpaperApplication.cpp
+@@ -66,7 +66,6 @@ WallpaperApplication::WallpaperApplication (ApplicationContext& context) : m_con
+     this->initializeSubsystems ();
+     this->loadBackgrounds ();
+     this->setupProperties ();
+-    this->setupBrowser ();
+     this->initializePlaylists ();
+ }
+ 
+@@ -319,16 +318,6 @@ void WallpaperApplication::initializePlaylists () {
+     }
+ }
+ 
+-void WallpaperApplication::ensureBrowserForProject (const Project& project) {
+-    if (!project.wallpaper->is<Web> ()) {
+-	return;
+-    }
+-
+-    if (!this->m_browserContext) {
+-	this->m_browserContext = std::make_unique<WebBrowser::WebBrowserContext> (*this);
+-    }
+-}
+-
+ bool WallpaperApplication::makeAnyViewportCurrent () const {
+     if (!this->m_renderContext) {
+ 	return false;
+@@ -433,7 +422,6 @@ void WallpaperApplication::advancePlaylist (
+ 	auto project = this->loadBackground (nextPath.string ());
+ 
+ 	this->setupPropertiesForProject (*project);
+-	this->ensureBrowserForProject (*project);
+ 
+ 	this->m_backgrounds[screen] = std::move (project);
+ 
+@@ -451,7 +439,7 @@ void WallpaperApplication::advancePlaylist (
+ 		screen,
+ 		WallpaperEngine::Render::CWallpaper::fromWallpaper (
+ 		    *this->m_backgrounds[screen]->wallpaper, *this->m_renderContext, *this->m_audioContext,
+-		    this->m_browserContext.get (), scaling, clamp
++		    nullptr, scaling, clamp
+ 		)
+ 	    );
+ 	}
+@@ -523,22 +511,6 @@ void WallpaperApplication::setupProperties () {
+     }
+ }
+ 
+-void WallpaperApplication::setupBrowser () {
+-    bool anyWebProject = std::any_of (
+-	this->m_backgrounds.begin (), this->m_backgrounds.end (),
+-	[] (const std::pair<const std::string, ProjectUniquePtr>& pair) -> bool {
+-	    return pair.second->wallpaper->is<Web> ();
+-	}
+-    );
+-
+-    // do not perform any initialization if no web background is present
+-    if (!anyWebProject || this->m_browserContext) {
+-	return;
+-    }
+-
+-    this->m_browserContext = std::make_unique<WebBrowser::WebBrowserContext> (*this);
+-}
+-
+ void WallpaperApplication::takeScreenshot (const std::filesystem::path& filename) const {
+     const int width = this->m_renderContext->getOutput ().getFullWidth ();
+     const int height = this->m_renderContext->getOutput ().getFullHeight ();
+@@ -573,7 +545,10 @@ void WallpaperApplication::takeScreenshot (const std::filesystem::path& filename
+ 	const int vpWidth = viewport->viewport.z - viewport->viewport.x;
+ 	const int vpHeight = viewport->viewport.w - viewport->viewport.y;
+ 
+-	// bind the wallpaper's FBO to read from it directly
++	// Do not attribute a stale effect error to the framebuffer read below.
++        if (const auto prior = glGetError (); prior != GL_NO_ERROR)
++            sLog.error ("OpenGL error before frame capture: ", prior);
++        // bind the wallpaper's FBO to read from it directly
+ 	// this is more reliable than the default framebuffer on some drivers (NVIDIA/Wayland)
+ 	glBindFramebuffer (GL_FRAMEBUFFER, wallpaper->getWallpaperFramebuffer ());
+ 
+@@ -742,7 +717,7 @@ void WallpaperApplication::prepareOutputs () {
+ 	m_renderContext->setWallpaper (
+ 	    background,
+ 	    WallpaperEngine::Render::CWallpaper::fromWallpaper (
+-		*info->wallpaper, *m_renderContext, *m_audioContext, m_browserContext.get (), scaling, clamp
++		*info->wallpaper, *m_renderContext, *m_audioContext, nullptr, scaling, clamp
+ 	    )
+ 	);
+     }
+@@ -800,7 +775,7 @@ void WallpaperApplication::prepareOutputs () {
+ 
+ 	// Create one shared wallpaper with the span group's scaling mode
+ 	auto sharedWallpaper = WallpaperEngine::Render::CWallpaper::fromWallpaper (
+-	    *bgIt->second->wallpaper, *m_renderContext, *m_audioContext, m_browserContext.get (), spanGroup.scaling,
++	    *bgIt->second->wallpaper, *m_renderContext, *m_audioContext, nullptr, spanGroup.scaling,
+ 	    spanGroup.clamp
+ 	);
+ 
+diff --git a/src/WallpaperEngine/Application/WallpaperApplication.h b/src/WallpaperEngine/Application/WallpaperApplication.h
+index 1d1302a..11af5ab 100644
+--- a/src/WallpaperEngine/Application/WallpaperApplication.h
++++ b/src/WallpaperEngine/Application/WallpaperApplication.h
+@@ -15,7 +15,6 @@
+ #include "WallpaperEngine/Audio/Drivers/SDLAudioDriver.h"
+ 
+ #include "WallpaperEngine/Input/InputContext.h"
+-#include "WallpaperEngine/WebBrowser/WebBrowserContext.h"
+ 
+ #include "WallpaperEngine/Data/Model/Types.h"
+ #include "WallpaperEngine/Media/MediaSource.h"
+@@ -114,10 +113,6 @@ private:
+      * @param project
+      */
+     void setupPropertiesForProject (const Project& project);
+-    /**
+-     * Prepares CEF browser to be used
+-     */
+-    void setupBrowser ();
+     /**
+      * Prepares desktop environment-related things (like render, window, fullscreen detector, etc)
+      */
+@@ -158,7 +153,6 @@ private:
+     bool selectNextCandidate (ActivePlaylist& playlist, std::size_t& outOrderIndex);
+     bool preflightWallpaper (const std::string& path);
+     std::vector<std::size_t> buildPlaylistOrder (const ApplicationContext::PlaylistDefinition& definition);
+-    void ensureBrowserForProject (const Project& project);
+     bool makeAnyViewportCurrent () const;
+ 
+     /** The application context that contains the current app settings */
+@@ -174,7 +168,6 @@ private:
+     std::unique_ptr<WallpaperEngine::Render::RenderContext> m_renderContext = nullptr;
+     std::unique_ptr<WallpaperEngine::Render::Drivers::VideoDriver> m_videoDriver = nullptr;
+     std::unique_ptr<WallpaperEngine::Render::Drivers::Detectors::FullScreenDetector> m_fullScreenDetector = nullptr;
+-    std::unique_ptr<WallpaperEngine::WebBrowser::WebBrowserContext> m_browserContext = nullptr;
+     std::unique_ptr<WallpaperEngine::Media::MediaSource> m_mediaSource = nullptr;
+     std::mt19937 m_playlistRng { std::random_device {}() };
+     bool m_isPaused = false;
+diff --git a/src/WallpaperEngine/Data/Builders/VectorBuilder.h b/src/WallpaperEngine/Data/Builders/VectorBuilder.h
+index 605d3fb..6396e3f 100644
+--- a/src/WallpaperEngine/Data/Builders/VectorBuilder.h
++++ b/src/WallpaperEngine/Data/Builders/VectorBuilder.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include <cstring>
++#include <algorithm>
+ #include <glm/detail/qualifier.hpp>
+ #include <glm/detail/type_vec1.hpp>
+ #include <string>
+@@ -32,7 +33,13 @@ public:
+      * @return
+      */
+     static int preparseSize (const std::string& str) {
+-	const char* p = str.c_str ();
++	// Workshop colour parameters can use comma-separated components.
++        if (str.find (',') != std::string::npos) {
++            auto components = str;
++            std::replace (components.begin (), components.end (), ',', ' ');
++            return preparseSize (components);
++        }
++        const char* p = str.c_str ();
+ 	const char* first = strchr (p, ' ');
+ 	const char* second = first ? strchr (first + 1, ' ') : nullptr;
+ 	const char* third = second ? strchr (second + 1, ' ') : nullptr;
+@@ -70,7 +77,13 @@ public:
+ 	// ensure a valid type is used, only 1 to 4 vectors are supported
+ 	static_assert (length >= 1 && length <= 4, "Invalid vector length");
+ 
+-	const char* p = str.c_str ();
++	// Workshop colour parameters can use comma-separated components.
++        if (str.find (',') != std::string::npos) {
++            auto components = str;
++            std::replace (components.begin (), components.end (), ',', ' ');
++            return parse<length, type, qualifier> (components);
++        }
++        const char* p = str.c_str ();
+ 
+ 	// get up to 4 spaces
+ 	const char* first = strchr (p, ' ');
+diff --git a/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp b/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp
+index c108a0d..101a0fd 100644
+--- a/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp
++++ b/src/WallpaperEngine/Data/Parsers/WallpaperParser.cpp
+@@ -1,4 +1,7 @@
+ #include "WallpaperParser.h"
++#include "Perspective.h"
++#include <algorithm>
++#include <cctype>
+ 
+ #include "ObjectParser.h"
+ #include "WallpaperEngine/Data/Model/Project.h"
+@@ -21,13 +24,27 @@ WallpaperUniquePtr WallpaperParser::parse (const JSON& file, Project& project) {
+     }
+ }
+ 
+-SceneUniquePtr WallpaperParser::parseScene (const JSON& file, Project& project) {
++WallpaperUniquePtr WallpaperParser::parseScene (const JSON& file, Project& project) {
+     const auto scene = JSON::parse (project.assetLocator->readString (file));
++    const auto objects = scene.require ("objects", "Scenes must have an objects section");
++    // Some orthographic scenes contain meshes too. Ignore empty model
++    // placeholders attached to ordinary image and particle layers.
++    for (const auto& layer : objects) {
++        auto model = layer.find ("model");
++        if (model == layer.end ()) continue;
++        const auto* path = &*model;
++        if (path->is_object () && path->contains ("value")) path = &path->at ("value");
++        if (!path->is_string ()) continue;
++        auto name = path->get<std::string> ();
++        std::ranges::transform (name, name.begin (), [](unsigned char ch) { return std::tolower(ch); });
++        if (name.ends_with (".mdl"))
++            return std::make_unique<Perspective> (WallpaperData { file.get<std::string> (), project });
++    }
+     const auto camera = scene.require ("camera", "Scenes must have a camera section");
+     const auto general = scene.require ("general", "Scenes must have a general section");
+     const auto projection
+-	= general.require ("orthogonalprojection", "General section must have orthogonal projection info");
+-    const auto objects = scene.require ("objects", "Scenes must have an objects section");
++        = general.require ("orthogonalprojection", "General section must have orthogonal projection info");
++    if (projection.is_null ()) sLog.exception ("No supported geometry in perspective project");
+     const auto& properties = project.properties;
+ 
+     // TODO: FIND IF THESE DEFAULTS ARE SENSIBLE OR NOT AND PERFORM PROPER VALIDATION WHEN CAMERA PREVIEW AND CAMERA
+diff --git a/src/WallpaperEngine/Data/Parsers/WallpaperParser.h b/src/WallpaperEngine/Data/Parsers/WallpaperParser.h
+index a8d2cab..a8a2f6e 100644
+--- a/src/WallpaperEngine/Data/Parsers/WallpaperParser.h
++++ b/src/WallpaperEngine/Data/Parsers/WallpaperParser.h
+@@ -12,7 +12,7 @@ public:
+     static WallpaperUniquePtr parse (const JSON& file, Project& project);
+ 
+ private:
+-    static SceneUniquePtr parseScene (const JSON& file, Project& project);
++    static WallpaperUniquePtr parseScene (const JSON& file, Project& project);
+     static VideoUniquePtr parseVideo (const JSON& file, Project& project);
+     static WebUniquePtr parseWeb (const JSON& file, Project& project);
+     static ObjectList parseObjects (const JSON& objects, const Project& project);
+diff --git a/src/WallpaperEngine/FileSystem/Adapters/Package.cpp b/src/WallpaperEngine/FileSystem/Adapters/Package.cpp
+index fb34be6..e0eb532 100644
+--- a/src/WallpaperEngine/FileSystem/Adapters/Package.cpp
++++ b/src/WallpaperEngine/FileSystem/Adapters/Package.cpp
+@@ -9,16 +9,25 @@
+ #include "WallpaperEngine/Data/Utils/MemoryStream.h"
+ 
+ #include <algorithm>
++#include <strings.h>
+ 
+ using namespace WallpaperEngine::FileSystem;
+ using namespace WallpaperEngine::FileSystem::Adapters;
+ 
+ ReadStreamSharedPtr PackageAdapter::open (const std::filesystem::path& path) const {
+     // find the file entry
+-    const auto it = std::ranges::find_if (this->package->files, [&path] (const auto& file) {
++    auto it = std::ranges::find_if (this->package->files, [&path] (const auto& file) {
+ 	return file->filename == path.string ();
+     });
+ 
++    // Workshop projects may have been authored on a case-insensitive system.
++    // Prefer exact names, and only fall back inside the package index.
++    if (it == this->package->files.end ()) {
++        it = std::ranges::find_if (this->package->files, [&path] (const auto& file) {
++            return strcasecmp (file->filename.c_str (), path.c_str ()) == 0;
++        });
++    }
++
+     if (it == this->package->files.end ()) {
+ 	throw std::filesystem::filesystem_error ("Cannot find file", path, std::error_code ());
+     }
+@@ -36,7 +45,7 @@ ReadStreamSharedPtr PackageAdapter::open (const std::filesystem::path& path) con
+ 
+ bool PackageAdapter::exists (const std::filesystem::path& path) const {
+     for (const auto& file : this->package->files) {
+-	if (file->filename == path.string ()) {
++	if (strcasecmp (file->filename.c_str (), path.c_str ()) == 0) {
+ 	    return true;
+ 	}
+     }
+diff --git a/src/WallpaperEngine/Render/CTexture.cpp b/src/WallpaperEngine/Render/CTexture.cpp
+index 475c482..21e0eea 100644
+--- a/src/WallpaperEngine/Render/CTexture.cpp
++++ b/src/WallpaperEngine/Render/CTexture.cpp
+@@ -16,30 +16,16 @@ CTexture::CTexture (RenderContext& context, TextureUniquePtr header) :
+     this->setupResolution ();
+     const GLint internalFormat = this->setupInternalFormat ();
+ 
+-    // videos are a bit special, they only have one framebuffer, one mipmap
+-    if (this->m_header->isVideoMp4 || this->m_header->flags & TextureFlags_Video) {
+-	if (this->m_header->images.empty () || this->m_header->images.begin ()->second.empty ()) {
+-	    sLog.exception ("Cannot load video texture, no mipmaps found");
+-	}
+-
+-	// generate the texture and set it up to be used by the player
+-	this->m_textureID = new GLuint[1];
+-	glGenTextures (1, this->m_textureID);
+-	this->setupOpenGLParameters (0);
+-
+-	const auto mipmap = *this->m_header->images.begin ()->second.begin ();
+-
+-	this->m_player = std::make_unique<GLPlayer> (
+-	    this->getContext (), this->m_textureID[0],
+-	    std::make_unique<MemoryStreamProtocol> (mipmap->uncompressedData.get (), mipmap->uncompressedSize),
+-	    this->m_header->textureWidth, this->m_header->textureHeight
+-	);
+-	// setup texture video player
+-	this->m_player->setMuted ();
+-	this->m_player->setVolume (0.0f);
+-	this->m_player->setUntimed ();
+-	// texture is ready, nothing else to do
+-	return;
++    if (m_header->isVideoMp4 || m_header->flags & TextureFlags_Video) {
++        // Keep the remaining scene layers if an optional MP4 texture is present.
++        sLog.error ("Skipping an embedded video texture");
++        m_textureID = new GLuint[1];
++        glGenTextures (1, m_textureID);
++        glBindTexture (GL_TEXTURE_2D, m_textureID[0]);
++        const uint32_t clear = 0;
++        glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, &clear);
++        glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++        return;
+     }
+ 
+     // allocate texture ids list
+@@ -107,9 +93,6 @@ CTexture::CTexture (RenderContext& context, TextureUniquePtr header) :
+ }
+ 
+ CTexture::~CTexture () {
+-    // first release the player to prevent using null references
+-    this->m_player.reset ();
+-
+     if (this->m_header->isVideoMp4 || this->m_header->flags & TextureFlags_Video) {
+ 	glDeleteTextures (1, this->m_textureID);
+     } else {
+@@ -247,21 +230,12 @@ uint32_t CTexture::getSpritesheetFrames () const { return this->getHeader ().spr
+ float CTexture::getSpritesheetDuration () const { return this->getHeader ().spritesheetDuration; }
+ 
+ void CTexture::incrementUsageCount () const {
+-    if (this->m_player) {
+-	this->m_player->incrementUsageCount ();
+-    }
+ }
+ 
+ void CTexture::decrementUsageCount () const {
+-    if (this->m_player) {
+-	this->m_player->decrementUsageCount ();
+-    }
+ }
+ 
+ void CTexture::update () const {
+-    if (this->m_player) {
+-	this->m_player->render ();
+-    }
+ }
+ 
+ // CTextures are always ready to be rendered at all times
+diff --git a/src/WallpaperEngine/Render/CTexture.h b/src/WallpaperEngine/Render/CTexture.h
+index 06f5537..47b7d2a 100644
+--- a/src/WallpaperEngine/Render/CTexture.h
++++ b/src/WallpaperEngine/Render/CTexture.h
+@@ -3,20 +3,15 @@
+ #include "Helpers/ContextAware.h"
+ #include "TextureProvider.h"
+ #include "WallpaperEngine/Data/Assets/Texture.h"
+-#include "WallpaperEngine/VideoPlayback/MPV/GLPlayer.h"
+ 
+ #include <GL/glew.h>
+ #include <glm/vec4.hpp>
+ #include <memory>
+-#include <mpv/client.h>
+-#include <mpv/render.h>
+-#include <mpv/render_gl.h>
+ #include <vector>
+ 
+ namespace WallpaperEngine::Render {
+ class RenderContext;
+ using namespace WallpaperEngine::Data::Assets;
+-using namespace WallpaperEngine::VideoPlayback::MPV;
+ /**
+  * A normal texture file in WallpaperEngine's format
+  */
+@@ -85,7 +80,5 @@ private:
+     GLuint* m_textureID = nullptr;
+     /** Resolution vector of the texture */
+     glm::vec4 m_resolution {};
+-    /** The video player in use */
+-    GLPlayerUniquePtr m_player;
+ };
+ } // namespace WallpaperEngine::Assets
+\ No newline at end of file
+diff --git a/src/WallpaperEngine/Render/CWallpaper.cpp b/src/WallpaperEngine/Render/CWallpaper.cpp
+index d0f7eab..7f23539 100644
+--- a/src/WallpaperEngine/Render/CWallpaper.cpp
++++ b/src/WallpaperEngine/Render/CWallpaper.cpp
+@@ -1,8 +1,8 @@
+ #include "CWallpaper.h"
++#include "Perspective.h"
++#include "PerspectiveRenderer.h"
+ #include "WallpaperEngine/Logging/Log.h"
+ #include "WallpaperEngine/Render/Wallpapers/CScene.h"
+-#include "WallpaperEngine/Render/Wallpapers/CVideo.h"
+-#include "WallpaperEngine/Render/Wallpapers/CWeb.h"
+ 
+ #include "WallpaperEngine/Data/Model/Project.h"
+ #include "WallpaperEngine/Data/Model/Wallpaper.h"
+@@ -343,23 +343,14 @@ std::unique_ptr<CWallpaper> CWallpaper::fromWallpaper (
+     WebBrowser::WebBrowserContext* browserContext, const WallpaperState::TextureUVsScaling& scalingMode,
+     const uint32_t& clampMode
+ ) {
++    if (wallpaper.is<Perspective> ()) {
++        return makePerspectiveRenderer (wallpaper, context, audioContext, scalingMode, clampMode);
++    }
+     if (wallpaper.is<Scene> ()) {
+ 	return std::make_unique<WallpaperEngine::Render::Wallpapers::CScene> (
+ 	    wallpaper, context, audioContext, scalingMode, clampMode
+ 	);
+     }
+ 
+-    if (wallpaper.is<Video> ()) {
+-	return std::make_unique<WallpaperEngine::Render::Wallpapers::CVideo> (
+-	    wallpaper, context, audioContext, scalingMode, clampMode
+-	);
+-    }
+-
+-    if (wallpaper.is<Web> ()) {
+-	return std::make_unique<WallpaperEngine::Render::Wallpapers::CWeb> (
+-	    wallpaper, context, audioContext, *browserContext, scalingMode, clampMode
+-	);
+-    }
+-
+     sLog.exception ("Unsupported wallpaper type");
+ }
+diff --git a/src/WallpaperEngine/Render/Drivers/GLFWOpenGLDriver.cpp b/src/WallpaperEngine/Render/Drivers/GLFWOpenGLDriver.cpp
+index 01063d9..737fc3c 100644
+--- a/src/WallpaperEngine/Render/Drivers/GLFWOpenGLDriver.cpp
++++ b/src/WallpaperEngine/Render/Drivers/GLFWOpenGLDriver.cpp
+@@ -12,13 +12,58 @@
+ #include <GLFW/glfw3native.h>
+ 
+ #include <unistd.h>
++#include <poll.h>
++#include <sys/prctl.h>
++#include <csignal>
++#include <cstdio>
++#include <cstdlib>
++#include <vector>
+ 
+ using namespace WallpaperEngine::Render::Drivers;
+ 
++namespace {
++// A lock-screen worker never maps its GLFW surface. Only its own back buffer
++// is exported to the non-interactive Cinnamon background actor.
++const char* const lockFrame = std::getenv ("IZMAYLOVO_LOCK_FRAME");
++
++bool publishLockFrame (int width, int height) {
++    if (width < 2 || width > 1280 || height < 2 || height > 720) return false;
++    const size_t stride = width * 3;
++    static std::vector<unsigned char> pixels;
++    pixels.resize (stride * height);
++    // Discard any errors left by the scene before checking the readback.
++    glGetError ();
++    glBindFramebuffer (GL_READ_FRAMEBUFFER, 0);
++    glReadBuffer (GL_BACK);
++    glPixelStorei (GL_PACK_ALIGNMENT, 1);
++    glReadPixels (0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data ());
++    if (glGetError () != GL_NO_ERROR) return false;
++    for (int y = 0; y < height / 2; ++y) {
++        auto row = pixels.begin () + y * stride;
++        std::swap_ranges (row, row + stride, pixels.begin () + (height - 1 - y) * stride);
++    }
++    // Rename only complete frames. The consumer may still hold the previous one.
++    const std::string temp = std::string (lockFrame) + ".tmp";
++    FILE* out = std::fopen (temp.c_str (), "wbx");
++    if (!out) return false;
++    const bool full = std::fwrite (pixels.data (), 1, pixels.size (), out) == pixels.size ();
++    if (std::fclose (out) == 0 && full && std::rename (temp.c_str (), lockFrame) == 0) return true;
++    std::remove (temp.c_str ());
++    return false;
++}
++}
++
+ void CustomGLFWErrorHandler (int errorCode, const char* reason) { sLog.error ("GLFW error ", errorCode, ": ", reason); }
+ 
+ GLFWOpenGLDriver::GLFWOpenGLDriver (const char* windowTitle, ApplicationContext& context, WallpaperApplication& app) :
+     VideoDriver (app, m_mouseInput), m_context (context), m_mouseInput (*this) {
++    const char* parent = std::getenv ("IZMAYLOVO_XID");
++    if (lockFrame && (parent || context.settings.render.mode != ApplicationContext::EXPLICIT_WINDOW))
++        sLog.exception ("Invalid hidden scene configuration");
++    if (parent || lockFrame) {
++        prctl (PR_SET_PDEATHSIG, SIGKILL);
++        glfwInitHint (GLFW_PLATFORM, GLFW_PLATFORM_X11);
++    }
+     glfwSetErrorCallback (CustomGLFWErrorHandler);
+ 
+     // initialize glfw
+@@ -32,6 +77,7 @@ GLFWOpenGLDriver::GLFWOpenGLDriver (const char* windowTitle, ApplicationContext&
+     glfwWindowHint (GLFW_CONTEXT_VERSION_MINOR, 3);
+     glfwWindowHint (GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+     glfwWindowHint (GLFW_VISIBLE, GLFW_FALSE);
++    if (parent || lockFrame) glfwWindowHint (GLFW_FOCUS_ON_SHOW, GLFW_FALSE);
+     // set X11-specific hints
+     glfwWindowHintString (GLFW_X11_CLASS_NAME, "linux-wallpaperengine");
+     glfwWindowHintString (GLFW_X11_INSTANCE_NAME, "linux-wallpaperengine");
+@@ -54,6 +100,19 @@ GLFWOpenGLDriver::GLFWOpenGLDriver (const char* windowTitle, ApplicationContext&
+ 	sLog.exception ("Cannot create window");
+     }
+ 
++    // Attach before the first map so the window manager never owns the scene.
++    if (parent) {
++        auto* display = glfwGetX11Display ();
++        const Window container = std::stoul (parent);
++        XWindowAttributes attr {};
++        if (!container || !XGetWindowAttributes (display, container, &attr))
++            sLog.exception ("Invalid Izmaylovo parent window");
++        const auto child = glfwGetX11Window (m_window);
++        XReparentWindow (display, child, container, 0, 0);
++        XResizeWindow (display, child, attr.width, attr.height);
++        XSync (display, False);
++    }
++
+     // make context current, required for glew initialization
+     glfwMakeContextCurrent (this->m_window);
+ 
+@@ -82,7 +141,15 @@ GLFWOpenGLDriver::~GLFWOpenGLDriver () { glfwTerminate (); }
+ 
+ Output::Output& GLFWOpenGLDriver::getOutput () { return *this->m_output; }
+ 
+-float GLFWOpenGLDriver::getRenderTime () const { return static_cast<float> (glfwGetTime ()); }
++float GLFWOpenGLDriver::getRenderTime () const {
++    // Scale animation time only. Frame pacing and pause accounting stay real-time.
++    static const float speed = [] {
++        const char* text = std::getenv ("IZMAYLOVO_SPEED");
++        const int percent = text ? std::atoi (text) : 100;
++        return percent >= 10 && percent <= 200 ? percent / 100.f : 1.f;
++    } ();
++    return static_cast<float> (glfwGetTime () * speed);
++}
+ 
+ bool GLFWOpenGLDriver::closeRequested () { return glfwWindowShouldClose (this->m_window); }
+ 
+@@ -93,7 +160,17 @@ void GLFWOpenGLDriver::resizeWindow (glm::ivec4 sizeandpos) {
+     glfwSetWindowSize (this->m_window, sizeandpos.z, sizeandpos.w);
+ }
+ 
+-void GLFWOpenGLDriver::showWindow () { glfwShowWindow (this->m_window); }
++void GLFWOpenGLDriver::showWindow () {
++    if (lockFrame) return;
++    // GLFW waits for the WM to acknowledge a top-level window. An embedded
++    // child can be mapped even while GTK's parent is hidden or being realized.
++    if (std::getenv ("IZMAYLOVO_XID")) {
++        XMapWindow (glfwGetX11Display (), glfwGetX11Window (m_window));
++        XSync (glfwGetX11Display (), False);
++    } else {
++        glfwShowWindow (m_window);
++    }
++}
+ 
+ void GLFWOpenGLDriver::hideWindow () { glfwHideWindow (this->m_window); }
+ 
+@@ -109,8 +186,23 @@ uint32_t GLFWOpenGLDriver::getFrameCounter () const { return this->m_frameCounte
+ 
+ void GLFWOpenGLDriver::dispatchEventQueue () {
+     static float startTime, endTime, minimumTime = 1.0f / this->m_context.settings.render.maximumFPS;
++    // Give each display its own control pipe. Prime the static frame before pausing.
++    if (lockFrame || (m_frameCounter >= 8 && std::getenv ("IZMAYLOVO_XID"))) {
++        bool paused = false;
++        const double before = glfwGetTime ();
++        pollfd input { STDIN_FILENO, POLLIN, 0 };
++        while (poll (&input, 1, paused ? -1 : 0) > 0) {
++            char command;
++            if (read (STDIN_FILENO, &command, 1) != 1 || command == 'q') {
++                glfwSetWindowShouldClose (m_window, GLFW_TRUE);
++                return;
++            }
++            if (paused && command == 'r') glfwSetTime (before);
++            paused = command == 'p';
++        }
++    }
+     // get the start time of the frame
+-    startTime = this->getRenderTime ();
++    startTime = glfwGetTime ();
+     // clear the screen
+     glClear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+ 
+@@ -145,6 +237,10 @@ void GLFWOpenGLDriver::dispatchEventQueue () {
+     // TODO: AS THOSE, MORE THAN LIKELY, WILL REQUIRE OF A DIFFERENT PROCESSING RATE
+     // update the output with the given image
+     this->m_output->updateRender ();
++    if (lockFrame && m_frameCounter >= 1 &&
++        !publishLockFrame (m_output->getFullWidth (), m_output->getFullHeight ())) {
++        sLog.exception ("Cannot publish lock-screen frame");
++    }
+     // do buffer swapping first
+     glfwSwapBuffers (this->m_window);
+     // poll for events
+@@ -152,7 +248,7 @@ void GLFWOpenGLDriver::dispatchEventQueue () {
+     // increase frame counter
+     this->m_frameCounter++;
+     // get the end time of the frame
+-    endTime = this->getRenderTime ();
++    endTime = glfwGetTime ();
+ 
+     // ensure the frame time is correct to not overrun FPS
+     if ((endTime - startTime) < minimumTime) {
+diff --git a/src/WallpaperEngine/Render/FBOProvider.cpp b/src/WallpaperEngine/Render/FBOProvider.cpp
+index 556a6eb..5067a99 100644
+--- a/src/WallpaperEngine/Render/FBOProvider.cpp
++++ b/src/WallpaperEngine/Render/FBOProvider.cpp
+@@ -1,5 +1,4 @@
+ #include "FBOProvider.h"
+-#include <gmpxx.h>
+ 
+ using namespace WallpaperEngine::Render;
+ using namespace WallpaperEngine::Data::Model;
+diff --git a/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp b/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp
+index e93c293..29a577e 100644
+--- a/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp
++++ b/src/WallpaperEngine/Render/Objects/Effects/CPass.cpp
+@@ -716,6 +716,10 @@ void CPass::setupTextureUniforms () {
+     }
+ 
+     for (const auto& [index, textureName] : this->m_shader->getFragment ().getTextures ()) {
++        // The metadata parser sees samplers inside disabled preprocessor branches.
++        if (textureName == "_rt_FullDepthBuffer" &&
++            glGetUniformLocation (m_programID, ("g_Texture" + std::to_string (index)).c_str ()) < 0)
++            continue;
+ 	try {
+ 	    auto texture = textureName.find ("_rt_") == 0 || textureName.find ("_alias_") == 0
+ 		? this->resolveFBO (textureName)
+diff --git a/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp b/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp
+index fcc03fc..c84c55d 100644
+--- a/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp
++++ b/src/WallpaperEngine/Render/Shaders/ShaderUnit.cpp
+@@ -20,7 +20,7 @@
+ #include "WallpaperEngine/FileSystem/Container.h"
+ 
+ #define SHADER_HEADER(filename)                                                                                        \
+-    "#version 330\n"                                                                                                   \
++    "#version 330\n#extension GL_ARB_shading_language_420pack : enable\n"                                                                                                   \
+     "// ======================================================\n"                                                      \
+     "// Processed shader "                                                                                             \
+ 	+ filename                                                                                                     \
+@@ -76,6 +76,12 @@ ShaderUnit::ShaderUnit (
+ 
+ void ShaderUnit::preprocess () {
+     this->m_preprocessed = this->m_content;
++    // The cursor effect uses a vec4 varying in a vec2 expression. HLSL truncates
++    // the vector implicitly, GLSL requires an explicit swizzle.
++    if (m_file.ends_with ("/iris_follow_cursor")) {
++        const auto pos = m_preprocessed.find ("vec2 da = v_PointerUV *");
++        if (pos != std::string::npos) m_preprocessed.insert (pos + sizeof ("vec2 da = v_PointerUV") - 1, ".xy");
++    }
+     this->m_includes = "";
+ 
+     this->preprocessIncludes ();
+@@ -164,7 +170,12 @@ void ShaderUnit::preprocessIncludes () {
+ 	// replace the first two letters with a comment so the filelength doesn't change
+ 	this->m_preprocessed = this->m_preprocessed.replace (start, 2, "//");
+ 
+-	this->m_includes += content;
++	// Includes are hoisted before main. Preserve the guard for the
++        // optional particle depth sampler when soft blending is disabled.
++        if (filename == "common_softblending.h") {
++            content = "#ifdef SOFTBLEND_DEPTH_SAMPLER\n" + content + "#endif\n";
++        }
++        this->m_includes += content;
+ 
+ 	// go to the end of the line
+ 	end = start;
+@@ -651,6 +662,9 @@ const std::string& ShaderUnit::compile () {
+     }
+ 
+     this->m_final = SHADER_HEADER (this->m_file);
++    // Some tone mapping effects declare their own function with the same name.
++    if (m_preprocessed.find ("float log10(") != std::string::npos)
++        m_final += "#undef log10\n";
+ 
+     if (this->m_type == GLSLContext::UnitType_Fragment) {
+ 	this->m_final += FRAGMENT_SHADER_DEFINES;

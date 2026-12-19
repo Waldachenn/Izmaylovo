@@ -1,93 +1,70 @@
-<p align="center"><img src="https://raw.githubusercontent.com/jeffshee/hidamari/master/res/hidamari.svg" width="256"></p>
+<img src="data/icons/hicolor/128x128/apps/io.github.waldachenn.Izmaylovo.png" alt="Izmaylovo" width="96">
 
-<p align="center">Video wallpaper for Linux. Written in Python. 🐍</p>  
-<p align="center">Hidamari 日溜まり【ひだまり】(n) sunny spot; exposure to the sun</p>
+# Izmaylovo
 
-# Hidamari　ーひだまりー
-If you like my project, please consider buying me a coffee!! (⁎˃ ꇴ ˂⁎)ｯ
+Живые обои для Linux Mint Cinnamon. Название проекта отсылает к московскому району Измайлово.
 
-[![Github-sponsors](https://img.shields.io/badge/sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/jeffshee)
-[![Ko-Fi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/jeffshee)
-[![BuyMeACoffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/jeffshee)
+Izmaylovo is an independent fork of [Hidamari 3.7](https://github.com/jeffshee/hidamari/tree/d3a22e3) by Jeff Shee and contributors. The initial development target is Cinnamon on X11.
 
-Also please don't forget to click that star button! 🌟  
-Your support is truly appreciated!
+## 1.0· Wallpaper Engine
 
-## Join our Discord!
+Во вкладке **Wallpaper Engine** нажмите **Найти автоматически**. Проверьте найденные папки и нажмите **Применить**. Программа проверяет стандартные пути Steam, Steam Flatpak, Snap и каталог Wallpaper Engine в папке видео Izmaylovo. В стандартных каталогах Steam приложение запрашивает доступ только для чтения к коллекции 431960 и ресурсам Wallpaper Engine.
 
-[![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/mP7yg4gX7g)
+Кнопка **Вставить пути** открывает два поля. Для обоев укажите `steamapps/workshop/content/431960`. Для ресурсов подойдёт как `steamapps/common/wallpaper_engine`, так и вложенная папка `assets`. Если поле ресурсов пустое, Izmaylovo попытается найти их автоматически. Папки вне разрешённых Flatpak каталогов выберите кнопками **Папка с обоями** и **Папка assets** через системный диалог. Для видео ресурсы не нужны. После загрузки новых обоев обновите список кнопкой со стрелкой.
 
-## For GNOME user 🐾
-Please also check my new project [Hanabi](https://github.com/jeffshee/gnome-ext-hanabi)! While the project is still in its infancy, it has the potential to become more integrated with GNOME Shell
+**Скорость воспроизведения** в меню меняет скорость видео и анимации сцен на рабочем столе и экране блокировки от 10 до 200%. При 100% сохраняется исходная скорость. Ограничения FPS для рабочего стола и блокировки остаются независимыми. После изменения скорости текущие обои запускаются заново. Длинное меню прокручивается, кнопка выхода остаётся внизу.
 
-## Features 🔥
+Найдите обои по названию или номеру Workshop, нажмите **Применить** и выберите монитор или все экраны. На одном мониторе можно запустить сцену, на другом оставить видео. Для обоих типов действуют настройки FPS, паузы и экономии заряда рабочего стола.
 
-There are several solutions to achieve video as wallpaper on Linux, for example:
+Сцены из `scene.pkg` и распакованных проектов воспроизводит встроенная сборка [linux-wallpaperengine](https://github.com/Almamu/linux-wallpaperengine) для X11. Поддержка экспериментальная. У сцен отключён звук, некоторые эффекты, встроенные видеослои и 3D-проекции могут отсутствовать. При ошибке запуска остаётся превью, если оно есть. Веб-проекты и приложения из Workshop не запускаются.
 
-1. [Xwinwrap + mpv](https://www.linuxuprising.com/2019/05/livestream-wallpaper-for-your-gnome.html)
-2. [Komorebi](https://github.com/cheesecakeufo/komorebi)
+**3D-сцены.** Скопируйте папку проекта с `project.json` в коллекцию и обновите список. У проектов с моделями появится метка **3D-сцена**. Номер Workshop и название папки могут быть любыми. Для запуска на рабочем столе и экране блокировки достаточно обычной кнопки **Применить**.
 
-Hidamari offers similar feature as above, with additional features listed below:
+Движок читает жёсткие модели MDLV0023 и часть MDLV0017, материалы, камеры, источники света и простые сценарии движения. У Сатурна переход от крупного плана к общему занимает около 30 секунд. Метка 3D показывает наличие моделей, совместимость зависит от их формата. Скелетная анимация, произвольные шейдеры, интерфейсные слои, частицы в 3D и часть SceneScript пока не поддерживаются. В смешанной сцене могут отображаться только совместимые модели.
 
-- [x] Autostart after login
-- [x] Apply static wallpaper with blur effect <sup>1</sup>
-- [x] Detect maximized window and fullscreen mode <sup>2</sup>
-- [x] Volume control
-- [x] Mute/Pause the playback anytime with just 2 clicks!
-- [x] I'm feeling lucky <sup>3</sup>
-- [x] Hardware accelerated video decoding! <sup>4</sup>
-- [x] Gnome Wayland support!
-- [x] Multi-monitor support!
-- [x] Streaming URL support! <sup>5</sup>
-- [x] Webpage as wallpaper! <sup>6</sup>
-- [ ] You name it! =)
+Для анимации на экране блокировки обновите [расширение Cinnamon](cinnamon/README.md) до версии 0.6.1 вместе с приложением. Включите **Живые обои на экране блокировки**. На каждом мониторе появится выбранная для него сцена или видео, включая ролики из коллекции Workshop. Сцена запускается заново, без звука и реакции на мышь. Пока она загружается, виден обычный фон блокировки. Включите синхронизацию фона, чтобы в это время видеть статичный кадр соответствующих обоев.
 
-<sup>1</sup> Video frame can be applied as system wallpaper, look great in <i>GNOME</i> (currently GNOME exclusive, support for other DE might be added if requested...)  
-<sup>2</sup> Automatically pauses playback when maximized window or full screen mode is detected (currently X11 only...)  
-<sup>3</sup> Randomly select and play a video  
-<sup>4</sup> Use <i>vlc</i> as backend (currently HW acceleration doesn't work with Nvidia+Wayland combination...)     
-<sup>5</sup> Use <i>yt-dlp</i> as backend, tested with YouTube videos  
-<sup>6</sup> Theoretically it can be anything from a normal webpage to <i>Unity/Godot WebGL games</i>, be creative!
+Сами обои и ресурсы Wallpaper Engine в сборку не входят.
 
-## Installation ⏬
-### Flatpak 📦
-It is available on Flathub!
+## Настройки рабочего стола
 
-<a href='https://flathub.org/apps/details/io.github.jeffshee.Hidamari'><img width='240' alt='Download Hidamari on Flathub' src='https://flathub.org/assets/badges/flathub-badge-en.png'/></a>
+Нажмите флаг слева от меню и выберите **Русский** или **English**. Язык меняется в открытом окне и сохраняется в профиле.
 
-#### Command line instructions
-Install:  
-Make sure to follow the [setup guide](https://flatpak.org/setup/) before installing
-```
-flatpak install flathub io.github.jeffshee.Hidamari
-```
-Run:  
-```
-flatpak run io.github.jeffshee.Hidamari
-```
+В «Быстрых настройках» есть отдельные параметры рабочего стола и экрана блокировки.
 
-### Unofficial package
-These are maintained by the community!
-| Distro     | URL                                     | Maintainer                            |
-|------------|-----------------------------------------|---------------------------------------|
-| Arch Linux | [![AUR](https://img.shields.io/aur/version/hidamari?style=for-the-badge)](https://aur.archlinux.org/packages/hidamari) | None |
+| Параметр | Рабочий стол | Экран блокировки |
+| --- | --- | --- |
+| Частота видео по умолчанию | 30 FPS | 15 FPS |
+| Порог заряда по умолчанию | 20% | 20% |
 
-## Screenshot 📸
+Для видео на рабочем столе можно указать от 1 до 60 FPS. После ввода числа плеер перезапускается. Частота веб-страниц определяется браузером. При разряде до заданного значения или ниже плеер рабочего стола останавливается и становится виден статичный фон. При подключении питания проигрыватель запускается снова. Укажите 0%, чтобы сохранить анимацию при любом ненулевом заряде.
 
-![](https://raw.githubusercontent.com/jeffshee/hidamari/master/res/screenshot-1.png)
-![](https://raw.githubusercontent.com/jeffshee/hidamari/master/res/screenshot-2.png)
-![](https://raw.githubusercontent.com/jeffshee/hidamari/master/res/screenshot-3.png)
+В Cinnamon X11 развёрнутое или полноэкранное окно ставит на паузу видео только своего монитора, если включена соответствующая настройка. Ручная пауза относится ко всем экранам.
 
-## Please!! 🙏
+### Экран блокировки
 
-Collaboration is welcome! Let's make it better together~  
-Feel free to open an issue if you have any problem or suggestion 🤗  
+В «Быстрых настройках» поле «FPS при блокировке (1–60)» задаёт общую целевую частоту для всех мониторов. Введите число и нажмите Enter. По умолчанию используется 15 кадров в секунду. Значение применяется при следующей блокировке. Более высокая частота увеличивает нагрузку и расход батареи. Если исходный ролик содержит меньше кадров, часть кадров повторяется.
 
-## Contributors ✨
+В Cinnamon 6.8 со встроенной блокировкой доступна экспериментальная анимация фона. Нужны работающая Izmaylovo и [расширение Cinnamon](cinnamon/README.md). В «Быстрых настройках» выберите «Живые обои на экране блокировки». В поле под ним введите порог от 0 до 100%. При питании от батареи видео останавливается на этом уровне и ниже. По умолчанию порог равен 20%. При подключении питания порог не применяется.
 
-<a href="https://github.com/jeffshee/hidamari/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=jeffshee/hidamari" />
-</a>
+Видео и сцены будут видны и другим людям у заблокированного экрана. Выключите эту опцию для неподходящих обоев. Статичный кадр управляется отдельно.
 
-Made with [contributors-img](https://contrib.rocks).  
-Icons made by [Freepik](http://www.freepik.com/) from [Flaticon](https://www.flaticon.com)
+В меню приложений выберите **Izmaylovo**. Нажмите значок папки, скопируйте туда видео и обновите список. Папка Izmaylovo находится в системном каталоге видео. У приложения отдельные настройки и автозапуск. Перед включением видео завершите другой проигрыватель обоев на этом мониторе.
+
+В Cinnamon 6.8 пункт «Быстрые настройки» → «Фон рабочего стола и блокировки» включён по умолчанию. Каждому монитору соответствует кадр из его видео или сцены. Чтобы выбрать другие обои, нажмите на них правой кнопкой и выберите нужный разъём. Для чёткого кадра задайте нулевой радиус размытия. Cinnamon дополнительно затемняет изображение при блокировке.
+
+Статичный фон виден за живыми обоями. Извлечённые кадры хранятся в каталоге профиля, поэтому выбирайте видео, подходящие для показа на заблокированном компьютере. Отключите синхронизацию или завершите приложение через меню для возврата прежнего фона.
+
+В Cinnamon на X11 откройте «Быстрые настройки» → «Значки поверх обоев (Cinnamon)». По умолчанию опция включена. Если значки выключены в самом Cinnamon, включите их в параметрах рабочего стола. При отключении опции плеер перестаёт исправлять порядок окон, уже видимые значки остаются на месте.
+
+Функция работает внутри плеера. Отдельный скрипт Hidamari не требуется для Izmaylovo.
+
+## Разработка
+
+- [Архитектура и проверка сборки](docs/architecture.md)
+- [Зависимости и команды сборки](docs/dev.md)
+- [Изменения](CHANGELOG.md) и [планы](ROADMAP.md)
+
+## Лицензия
+
+Код распространяется под [GNU GPL v3](COPYING). Сохранены уведомления об авторстве исходного проекта. Временный значок подготовлен из предоставленного файла Izmaylovo.jpg. Перед публичным распространением проверьте условия использования изображения.

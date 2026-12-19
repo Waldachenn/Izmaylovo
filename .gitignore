@@ -5,6 +5,9 @@ __pycache__/
 build/
 _build/
 
+# Local Steam Workshop projects and Wallpaper Engine resources
+/Wallpaper Engine/
+
 # Virtual environments
 /venv/
 .venv/

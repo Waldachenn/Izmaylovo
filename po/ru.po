@@ -1,0 +1,268 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Izmaylovo 0.8.0\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Quick toggles"
+msgstr "Быстрые настройки"
+
+msgid "Keep desktop icons visible (Cinnamon)"
+msgstr "Значки поверх обоев (Cinnamon)"
+
+msgid "Keep Nemo icons above live wallpapers on X11"
+msgstr "Оставлять значки Nemo поверх живых обоев в сеансе X11"
+
+msgid "Autostart after login"
+msgstr "Запускать при входе"
+
+msgid "Pause when maximized window"
+msgstr "Пауза при развёрнутом окне"
+
+msgid "Mute when maximized window"
+msgstr "Выключать звук при развёрнутом окне"
+
+msgid "Sync desktop and lock screen"
+msgstr "Фон рабочего стола и блокировки"
+
+msgid "Use a frame from the video or scene on each monitor"
+msgstr "Для каждого монитора брать кадр из его видео или сцены"
+
+msgid "Static wallpaper blur radius"
+msgstr "Радиус размытия фона"
+
+msgid "Live lock screen"
+msgstr "Живые обои на экране блокировки"
+
+msgid "Requires the Izmaylovo extension for Cinnamon 6.8"
+msgstr "Требуется расширение Izmaylovo для Cinnamon 6.8"
+
+msgid "Static on battery at or below (%)"
+msgstr "Статичный фон при заряде ≤ (%)"
+
+msgid "Lock screen FPS (1–60)"
+msgstr "FPS при блокировке (1–60)"
+
+msgid "Desktop video"
+msgstr "Видео рабочего стола"
+
+msgid "Desktop FPS (1–60)"
+msgstr "FPS рабочего стола (1–60)"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Live wallpapers for Cinnamon. Independent fork of Hidamari 3.7 by Jeff Shee."
+msgstr "Живые обои для Cinnamon. Независимый форк Hidamari 3.7 от Джеффа Ши."
+
+msgid "Video frame can be applied as system wallpaper, look great in GNOME"
+msgstr "Использовать кадр из видео в качестве системных обоев GNOME"
+
+msgid "Apply static wallpaper"
+msgstr "Установить статичный фон"
+
+msgid "Automatically pauses playback when maximized window or full screen mode is detected"
+msgstr "Приостанавливать видео, когда окно развёрнуто или открыто на весь экран"
+
+msgid "Automatically mutes playback when maximized window or full screen mode is detected"
+msgstr "Выключать звук, когда окно развёрнуто или открыто на весь экран"
+
+msgid "Volume control"
+msgstr "Громкость"
+
+msgid "Open config file"
+msgstr "Открыть файл настроек"
+
+msgid "About Izmaylovo"
+msgstr "О программе Izmaylovo"
+
+msgid "Quit Izmaylovo"
+msgstr "Выйти из Izmaylovo"
+
+msgid "<span size=\"x-large\"><b>Local Video</b></span>\nVideos located in Izmaylovo folder"
+msgstr "<span size=\"x-large\"><b>Локальные видео</b></span>\nВидеофайлы из папки Izmaylovo"
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Open Izmaylovo folder"
+msgstr "Открыть папку Izmaylovo"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Local Video"
+msgstr "Видео"
+
+msgid "<span size=\"x-large\"><b>Streaming</b></span>\nVideos from streaming services"
+msgstr "<span size=\"x-large\"><b>Потоковое видео</b></span>\nВидео с онлайн-сервисов"
+
+msgid "<b>Streaming URL</b>"
+msgstr "<b>Ссылка на видео</b>"
+
+msgid "💡\tThis feature uses <i>yt-dlp</i> as backend"
+msgstr "💡\tДля воспроизведения используется <i>yt-dlp</i>"
+
+msgid "😉\tTry playing any YouTube video! <a href=\"https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md\">Supported sites (yt-dlp)</a>"
+msgstr "😉\tПопробуйте видео с YouTube! <a href=\"https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md\">Поддерживаемые сайты (yt-dlp)</a>"
+
+msgid "Hint"
+msgstr "Подсказка"
+
+msgid "Streaming"
+msgstr "Трансляции"
+
+msgid "<span size=\"x-large\"><b>Web Page</b></span>\nSet a web page as wallpaper"
+msgstr "<span size=\"x-large\"><b>Веб-страница</b></span>\nИспользуйте веб-страницу в качестве обоев"
+
+msgid "<b>Web Page URL</b>"
+msgstr "<b>Адрес веб-страницы</b>"
+
+msgid "💡\tCheck this website for some really amazing examples!\n\t<a href=\"https://alteredqualia.com/\">https://alteredqualia.com/</a>"
+msgstr "💡\tПримеры анимированных страниц можно найти здесь\n\t<a href=\"https://alteredqualia.com/\">https://alteredqualia.com/</a>"
+
+msgid "<b>Local Web Page</b>"
+msgstr "<b>Локальная веб-страница</b>"
+
+msgid "Alternately, you can choose a HTML file on your PC"
+msgstr "Можно также выбрать HTML-файл на компьютере"
+
+msgid "Web Page"
+msgstr "Веб-страница"
+
+msgid "Toggle Play/Pause"
+msgstr "Воспроизвести или приостановить"
+
+msgid "I'm Feeling Lucky"
+msgstr "Случайные обои"
+
+msgid "Set For All"
+msgstr "Применить ко всем мониторам"
+
+msgid "Set For {monitor}"
+msgstr "Установить на {monitor}"
+
+msgid "Couldn't connect to server"
+msgstr "Не удалось подключиться к серверу"
+
+msgid "Welcome to Izmaylovo 🤗"
+msgstr "Добро пожаловать в Izmaylovo 🤗"
+
+msgid "Quickstart for adding local videos:\n ・Click the folder icon to open the Izmaylovo folder\n ・Put your videos there\n ・Click the refresh button"
+msgstr "Как добавить видео\n ・Нажмите значок папки, чтобы открыть Izmaylovo\n ・Скопируйте туда видео\n ・Нажмите кнопку обновления"
+
+msgid "Oops!"
+msgstr "Ошибка"
+
+msgid "Please choose a HTML file"
+msgstr "Выберите HTML-файл"
+
+msgid "No Video Selected"
+msgstr "Видео не выбрано"
+
+msgid "There are no video selected.\nPlease choose one first."
+msgstr "Сначала выберите видео в списке."
+
+msgid "Failed to access {url}. Error code: {code}"
+msgstr "Не удалось открыть {url}. Код ошибки — {code}"
+
+msgid "Failed to access {url}. Error:\n{error}"
+msgstr "Не удалось открыть {url}.\n{error}"
+
+msgid "Failed to stream {url}. Error:\n{error}"
+msgstr "Не удалось воспроизвести {url}.\n{error}"
+
+msgid "Show Izmaylovo"
+msgstr "Открыть Izmaylovo"
+
+msgid "Toggle Mute Audio"
+msgstr "Включить или выключить звук"
+
+msgid "Reload"
+msgstr "Перезагрузить обои"
+
+msgid "Collection folder"
+msgstr "Папка с обоями"
+
+msgid "Shared assets"
+msgstr "Папка assets"
+
+msgid "Reload collection"
+msgstr "Обновить коллекцию"
+
+msgid "Search wallpapers"
+msgstr "Поиск обоев"
+
+msgid "All wallpapers"
+msgstr "Все обои"
+
+msgid "Scenes"
+msgstr "Сцены"
+
+msgid "Videos"
+msgstr "Видео"
+
+msgid "Choose the assets folder containing shaders and materials."
+msgstr "Выберите папку assets с каталогами shaders и materials."
+
+msgid "Select the assets folder from Wallpaper Engine"
+msgstr "Укажите папку assets из Wallpaper Engine"
+
+msgid "Scenes: {scenes}   ·   Videos: {videos}"
+msgstr "Сцен — {scenes}   ·   Видео — {videos}"
+
+msgid "Select the folder containing the numbered Workshop folders."
+msgstr "Выберите каталог с пронумерованными папками обоев из мастерской Steam."
+
+msgid "3D scene"
+msgstr "3D-сцена"
+
+msgid "Scene"
+msgstr "Сцена"
+
+msgid "Video"
+msgstr "Видео"
+
+msgid "Choose a wallpaper, then select a monitor."
+msgstr "Выберите обои, затем укажите монитор."
+
+msgid "Scene · silent playback · supports the live lock screen"
+msgstr "Сцена · без звука · поддерживает живые обои на экране блокировки"
+
+msgid "3D scene · experimental support for models, lighting and animation"
+msgstr "3D-сцена · экспериментальная поддержка моделей, света и анимации"
+
+msgid "Scenes require X11 and the Izmaylovo scene renderer."
+msgstr "Для сцен нужен сеанс X11 и движок сцен Izmaylovo."
+
+msgid "Video · plays with your desktop video settings"
+msgstr "Видео · используются настройки рабочего стола"
+
+msgid "This scene could not be rendered. A still preview is shown. Apply to retry."
+msgstr "Сцену не удалось запустить. Показано превью. Нажмите «Применить», чтобы повторить."
+
+msgid "Playback speed (10–200%)"
+msgstr "Скорость воспроизведения (10–200%)"
+
+msgid "Auto-detect"
+msgstr "Найти автоматически"
+
+msgid "Find the Workshop collection and assets in standard folders"
+msgstr "Найти коллекцию Workshop и assets в стандартных папках"
+
+msgid "Paste paths"
+msgstr "Вставить пути"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "No collection found. Paste its path or use the folder chooser."
+msgstr "Коллекция не найдена. Вставьте путь или выберите папку через проводник."
+
+msgid "You can paste the wallpaper_engine folder. Leave assets blank for automatic detection."
+msgstr "Можно вставить путь к папке wallpaper_engine. Оставьте поле assets пустым для автоматического поиска ресурсов."
+
+msgid "If Flatpak cannot access the path, select it with the folder chooser."
+msgstr "Если у Flatpak нет доступа к папке, выберите её через проводник."

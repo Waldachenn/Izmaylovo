@@ -1,3 +1,4 @@
-src/hidamari/gui/control.py
-src/hidamari/menu.py
-src/hidamari/assets/control.ui
+src/izmaylovo/gui/control.py
+src/izmaylovo/menu.py
+src/izmaylovo/assets/control.ui
+src/izmaylovo/gui/workshop.py

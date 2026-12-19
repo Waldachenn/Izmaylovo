@@ -1,0 +1,7 @@
+{
+  "uuid": "izmaylovo@waldachenn",
+  "name": "Izmaylovo — видео на экране блокировки",
+  "description": "Показывает видео и сцены Wallpaper Engine под часами и диалогом разблокировки Cinnamon.",
+  "cinnamon-version": ["6.8"],
+  "version": "0.6.1"
+}

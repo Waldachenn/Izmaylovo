@@ -1,6 +1,6 @@
 [project]
-name = "hidamari"
-version = "3.7"
+name = "izmaylovo"
+version = "1.0"
 description = "Video wallpaper for Linux. Written in Python."
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -37,4 +37,4 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["hidamari"]
+known-first-party = ["izmaylovo"]

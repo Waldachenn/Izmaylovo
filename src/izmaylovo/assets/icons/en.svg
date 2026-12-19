@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="27" height="18" viewBox="0 0 270 130" preserveAspectRatio="none">
+  <rect width="270" height="130" fill="#b22234"/>
+  <path stroke="white" stroke-width="10" d="M0 15h270M0 35h270M0 55h270M0 75h270M0 95h270M0 115h270"/>
+  <rect width="120" height="70" fill="#3c3b6e"/>
+  <defs><path id="star" fill="white" d="M0 -5L3 4L-5 -2H5L-3 4Z"/></defs>
+  <use xlink:href="#star" x="10" y="7"/>
+  <use xlink:href="#star" x="30" y="7"/>
+  <use xlink:href="#star" x="50" y="7"/>
+  <use xlink:href="#star" x="70" y="7"/>
+  <use xlink:href="#star" x="90" y="7"/>
+  <use xlink:href="#star" x="110" y="7"/>
+  <use xlink:href="#star" x="20" y="14"/>
+  <use xlink:href="#star" x="40" y="14"/>
+  <use xlink:href="#star" x="60" y="14"/>
+  <use xlink:href="#star" x="80" y="14"/>
+  <use xlink:href="#star" x="100" y="14"/>
+  <use xlink:href="#star" x="10" y="21"/>
+  <use xlink:href="#star" x="30" y="21"/>
+  <use xlink:href="#star" x="50" y="21"/>
+  <use xlink:href="#star" x="70" y="21"/>
+  <use xlink:href="#star" x="90" y="21"/>
+  <use xlink:href="#star" x="110" y="21"/>
+  <use xlink:href="#star" x="20" y="28"/>
+  <use xlink:href="#star" x="40" y="28"/>
+  <use xlink:href="#star" x="60" y="28"/>
+  <use xlink:href="#star" x="80" y="28"/>
+  <use xlink:href="#star" x="100" y="28"/>
+  <use xlink:href="#star" x="10" y="35"/>
+  <use xlink:href="#star" x="30" y="35"/>
+  <use xlink:href="#star" x="50" y="35"/>
+  <use xlink:href="#star" x="70" y="35"/>
+  <use xlink:href="#star" x="90" y="35"/>
+  <use xlink:href="#star" x="110" y="35"/>
+  <use xlink:href="#star" x="20" y="42"/>
+  <use xlink:href="#star" x="40" y="42"/>
+  <use xlink:href="#star" x="60" y="42"/>
+  <use xlink:href="#star" x="80" y="42"/>
+  <use xlink:href="#star" x="100" y="42"/>
+  <use xlink:href="#star" x="10" y="49"/>
+  <use xlink:href="#star" x="30" y="49"/>
+  <use xlink:href="#star" x="50" y="49"/>
+  <use xlink:href="#star" x="70" y="49"/>
+  <use xlink:href="#star" x="90" y="49"/>
+  <use xlink:href="#star" x="110" y="49"/>
+  <use xlink:href="#star" x="20" y="56"/>
+  <use xlink:href="#star" x="40" y="56"/>
+  <use xlink:href="#star" x="60" y="56"/>
+  <use xlink:href="#star" x="80" y="56"/>
+  <use xlink:href="#star" x="100" y="56"/>
+  <use xlink:href="#star" x="10" y="63"/>
+  <use xlink:href="#star" x="30" y="63"/>
+  <use xlink:href="#star" x="50" y="63"/>
+  <use xlink:href="#star" x="70" y="63"/>
+  <use xlink:href="#star" x="90" y="63"/>
+  <use xlink:href="#star" x="110" y="63"/>
+</svg>

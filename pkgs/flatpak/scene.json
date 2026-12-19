@@ -1,0 +1,68 @@
+{
+    "name": "izmaylovo-scene",
+    "buildsystem": "cmake-ninja",
+    "builddir": true,
+    "config-opts": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_POLICY_VERSION_MINIMUM=3.12",
+        "-DKISSFFT_STATIC=ON"
+    ],
+    "sources": [
+        {
+            "type": "git",
+            "url": "https://github.com/Almamu/linux-wallpaperengine.git",
+            "commit": "a0ddce586e9ff12e9d31ca6b103f6036cc1b68fe"
+        },
+        {"type": "patch", "path": "../scene/embedded.patch"},
+        {"type": "file", "path": "../scene/Perspective.h"},
+        {"type": "file", "path": "../scene/PerspectiveRenderer.h"},
+        {"type": "file", "path": "../scene/PerspectiveRenderer.cpp"},
+        {"type": "file", "path": "../scene/Transforms.inc"},
+        {"type": "file", "path": "../scene/ModelShaders.inc"},
+        {"type": "file", "path": "../scene/CMakeLists.txt", "dest-filename": "Scene.cmake"},
+        {"type": "shell", "commands": ["mv Scene.cmake CMakeLists.txt"]}
+    ],
+    "modules": [
+        {
+            "name": "glm",
+            "buildsystem": "simple",
+            "build-commands": ["mkdir -p /app/include", "cp -r glm /app/include/"],
+            "sources": [{
+                "type": "git",
+                "url": "https://github.com/g-truc/glm.git",
+                "commit": "0af55ccecd98d4e5a8d1fad7de25ba429d60e863"
+            }]
+        },
+        {
+            "name": "glfw",
+            "buildsystem": "cmake-ninja",
+            "config-opts": [
+                "-DBUILD_SHARED_LIBS=ON",
+                "-DGLFW_BUILD_WAYLAND=OFF",
+                "-DGLFW_BUILD_EXAMPLES=OFF",
+                "-DGLFW_BUILD_TESTS=OFF",
+                "-DGLFW_BUILD_DOCS=OFF"
+            ],
+            "sources": [{
+                "type": "git",
+                "url": "https://github.com/glfw/glfw.git",
+                "commit": "7b6aead9fb88b3623e3b3725ebb42670cbe4c579"
+            }]
+        },
+        {
+            "name": "glew",
+            "buildsystem": "cmake-ninja",
+            "config-opts": [
+                "-Dglew-cmake_BUILD_STATIC=OFF",
+                "-Dglew-cmake_BUILD_SHARED=ON",
+                "-Dglew-cmake_BUILD_UTILS=OFF",
+                "-DCMAKE_POLICY_VERSION_MINIMUM=3.12"
+            ],
+            "sources": [{
+                "type": "git",
+                "url": "https://github.com/Perlmint/glew-cmake.git",
+                "commit": "f456deace7b408655109aaeff71421ef2d3858c6"
+            }]
+        }
+    ]
+}

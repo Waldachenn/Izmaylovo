@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Izmaylovo
+Comment=Live wallpapers for Cinnamon
+Comment[ru]=Живые обои для Cinnamon
+Exec=izmaylovo
+Icon=io.github.waldachenn.Izmaylovo
+Terminal=false
+Type=Application
+Categories=GTK;Utility;
+StartupNotify=true
