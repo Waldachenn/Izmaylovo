@@ -2,7 +2,7 @@
 
 # Izmaylovo
 
-Живые обои для Linux Mint Cinnamon. Название проекта отсылает к московскому району Измайлово.
+Живые обои для Linux Mint Cinnamon.
 
 Izmaylovo is an independent fork of [Hidamari 3.7](https://github.com/jeffshee/hidamari/tree/d3a22e3) by Jeff Shee and contributors. The initial development target is Cinnamon on X11.
 
@@ -67,4 +67,4 @@ Izmaylovo is an independent fork of [Hidamari 3.7](https://github.com/jeffshee/h
 
 ## Лицензия
 
-Код распространяется под [GNU GPL v3](COPYING). Сохранены уведомления об авторстве исходного проекта. Временный значок подготовлен из предоставленного файла Izmaylovo.jpg. Перед публичным распространением проверьте условия использования изображения.
+Код распространяется под [GNU GPL v3](COPYING).
