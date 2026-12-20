@@ -2,10 +2,10 @@
 import json
 import logging
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from shutil import which
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 log = logging.getLogger("Izmaylovo")
 LIBRARY = "workshop_directory"
@@ -22,6 +22,36 @@ class Project:
     scene: bool
     workshop_id: str = ""
     has_models: bool = False
+    web_entry: Path | None = None
+    web_properties: dict = field(default_factory=dict, compare=False, repr=False)
+
+
+def _web_properties(data):
+    general = data.get("general")
+    properties = general.get("properties") if isinstance(general, dict) else None
+    if not isinstance(properties, dict):
+        return {}
+    return {
+        key: {"value": spec["value"]} for key, spec in properties.items()
+        if isinstance(spec, dict) and "value" in spec
+        and spec.get("type") not in ("file", "directory")
+        and key not in ("__proto__", "constructor", "prototype")
+    }
+
+
+def workshop_link(text):
+    """Only treat Steam item pages as Workshop links, never use a URL as a file path."""
+    try:
+        url = urlsplit(text.strip())
+        if (url.scheme not in ("http", "https") or url.netloc.lower() != "steamcommunity.com"
+                or url.path.rstrip("/") not in ("/sharedfiles/filedetails", "/workshop/filedetails")):
+            return None
+        ids = parse_qs(url.query, keep_blank_values=True, max_num_fields=64).get("id", [])
+    except ValueError:
+        return None
+    if len(ids) == 1 and ids[0].isascii() and ids[0].isdigit() and len(ids[0]) <= 20:
+        return ids[0]
+    return None
 
 
 def _file(folder, name, suffixes):
@@ -93,8 +123,20 @@ def read_project(folder):
         return None
     kind = str(data.get("type", "")).lower()
     has_models = False
+    web_entry = None
     if kind == "video":
         source = _file(folder, data.get("file"), VIDEO_TYPES)
+    elif kind == "web":
+        entry = data.get("file", "index.html")
+        if not isinstance(entry, str) or "\0" in entry:
+            return None
+        entry = entry.replace("\\", "/")
+        if ".." in Path(entry).parts or ":" in entry:
+            return None
+        web_entry = _file(folder, entry, {".htm", ".html"})
+        if not web_entry or folder.is_symlink():
+            return None
+        source = meta
     elif kind == "scene":
         package = folder / "scene.pkg"
         entry = data.get("file", "scene.json")
@@ -114,7 +156,8 @@ def read_project(folder):
     preview = _file(folder, data.get("preview"), PREVIEWS)
     title = " ".join(str(data.get("title") or folder.name).replace("\0", "").split())
     return Project(title[:160], source, preview, kind == "scene",
-                   str(data.get("workshopid", "")), has_models)
+                   str(data.get("workshopid") or ""), has_models, web_entry,
+                   _web_properties(data) if web_entry else {})
 
 
 def steam_apps():
@@ -215,7 +258,8 @@ def scan(library):
     return sorted(result, key=lambda p: p.title.casefold())
 
 
-def is_scene(source):
+def is_project(source):
+    """Native and web scenes store the descriptor, videos store the media file."""
     return bool(source) and Path(source).name == "project.json"
 
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: izmaylovo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:27+0300\n"
+"POT-Creation-Date: 2026-12-20 20:29+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,25 +17,25 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/izmaylovo/gui/control.py:145
+#: src/izmaylovo/gui/control.py:147
 #, python-brace-format
 msgid "Set For {monitor}"
 msgstr ""
 
 #. add all option
-#: src/izmaylovo/gui/control.py:150
+#: src/izmaylovo/gui/control.py:152
 msgid "Set For All"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:260
+#: src/izmaylovo/gui/control.py:264
 msgid "Couldn't connect to server"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:282
+#: src/izmaylovo/gui/control.py:286
 msgid "Welcome to Izmaylovo 🤗"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:286
+#: src/izmaylovo/gui/control.py:290
 msgid ""
 "Quickstart for adding local videos:\n"
 " ・Click the folder icon to open the Izmaylovo folder\n"
@@ -43,49 +43,56 @@ msgid ""
 " ・Click the refresh button"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:302
+#: src/izmaylovo/gui/control.py:306
 msgid "Oops!"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:321
+#: src/izmaylovo/gui/control.py:325
 msgid "No Video Selected"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:323
+#: src/izmaylovo/gui/control.py:327
 msgid ""
 "There are no video selected.\n"
 "Please choose one first."
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:356
+#: src/izmaylovo/gui/control.py:360
 msgid "Please choose a HTML file"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:466
+#: src/izmaylovo/gui/control.py:478
 msgid "Sync desktop and lock screen"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:467
+#: src/izmaylovo/gui/control.py:479
 msgid "Use a frame from the video or scene on each monitor"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:531
+#: src/izmaylovo/gui/control.py:543
 #, python-brace-format
 msgid ""
 "Failed to access {url}. Error:\n"
 "{error}"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:536
+#: src/izmaylovo/gui/control.py:548
 #, python-brace-format
 msgid "Failed to access {url}. Error code: {code}"
 msgstr ""
 
-#: src/izmaylovo/gui/control.py:552
+#: src/izmaylovo/gui/control.py:564
 #, python-brace-format
 msgid ""
 "Failed to stream {url}. Error:\n"
 "{error}"
+msgstr ""
+
+#: src/izmaylovo/gui/control.py:576
+#, python-brace-format
+msgid ""
+"Wallpaper {id} was not found. Subscribe in Steam, wait for the download, "
+"then check the collection folder and refresh the list."
 msgstr ""
 
 #.
@@ -99,7 +106,7 @@ msgid "Toggle Mute Audio"
 msgstr ""
 
 #.
-#: src/izmaylovo/menu.py:109 src/izmaylovo/assets/control.ui:1053
+#: src/izmaylovo/menu.py:109 src/izmaylovo/assets/control.ui:1061
 msgid "Toggle Play/Pause"
 msgstr ""
 
@@ -109,12 +116,12 @@ msgid "Reload"
 msgstr ""
 
 #.
-#: src/izmaylovo/menu.py:115 src/izmaylovo/assets/control.ui:1072
+#: src/izmaylovo/menu.py:115 src/izmaylovo/assets/control.ui:1080
 msgid "I'm Feeling Lucky"
 msgstr ""
 
 #.
-#: src/izmaylovo/menu.py:118 src/izmaylovo/assets/control.ui:507
+#: src/izmaylovo/menu.py:118 src/izmaylovo/assets/control.ui:515
 msgid "Quit Izmaylovo"
 msgstr ""
 
@@ -167,130 +174,138 @@ msgstr ""
 msgid "Keep Nemo icons above live wallpapers on X11"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:213
+#: src/izmaylovo/assets/control.ui:214
+msgid "Interactive web wallpapers"
+msgstr ""
+
+#: src/izmaylovo/assets/control.ui:215
+msgid "Click buttons, drag sliders and scroll web wallpaper panels"
+msgstr ""
+
+#: src/izmaylovo/assets/control.ui:221
 msgid "Desktop video"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:224
+#: src/izmaylovo/assets/control.ui:232
 msgid "Playback speed (10–200%)"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:247
+#: src/izmaylovo/assets/control.ui:255
 msgid "Desktop FPS (1–60)"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:270 src/izmaylovo/assets/control.ui:329
+#: src/izmaylovo/assets/control.ui:278 src/izmaylovo/assets/control.ui:337
 msgid "Static on battery at or below (%)"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:295
+#: src/izmaylovo/assets/control.ui:303
 msgid "Live lock screen"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:296
+#: src/izmaylovo/assets/control.ui:304
 msgid "Requires the Izmaylovo extension for Cinnamon 6.8"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:306
+#: src/izmaylovo/assets/control.ui:314
 msgid "Lock screen FPS (1–60)"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:366
+#: src/izmaylovo/assets/control.ui:374
 msgid "Volume control"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:427
+#: src/izmaylovo/assets/control.ui:435
 msgid "Static wallpaper blur radius"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:470
+#: src/izmaylovo/assets/control.ui:478
 msgid "Open config file"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:484
+#: src/izmaylovo/assets/control.ui:492
 msgid "About Izmaylovo"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:547
+#: src/izmaylovo/assets/control.ui:555
 msgid ""
 "<span size=\"x-large\"><b>Local Video</b></span>\n"
 "Videos located in Izmaylovo folder"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:563
+#: src/izmaylovo/assets/control.ui:571
 msgid "Refresh"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:588
+#: src/izmaylovo/assets/control.ui:596
 msgid "Open Izmaylovo folder"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:640 src/izmaylovo/assets/control.ui:963
+#: src/izmaylovo/assets/control.ui:648 src/izmaylovo/assets/control.ui:971
 #: src/izmaylovo/gui/workshop.py:89 src/izmaylovo/gui/workshop.py:153
 msgid "Apply"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:660
+#: src/izmaylovo/assets/control.ui:668
 msgid "Local Video"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:673
+#: src/izmaylovo/assets/control.ui:681
 msgid ""
 "<span size=\"x-large\"><b>Streaming</b></span>\n"
 "Videos from streaming services"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:708
+#: src/izmaylovo/assets/control.ui:716
 msgid "<b>Streaming URL</b>"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:749
+#: src/izmaylovo/assets/control.ui:757
 msgid "💡\tThis feature uses <i>yt-dlp</i> as backend"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:763
+#: src/izmaylovo/assets/control.ui:771
 msgid ""
 "😉\tTry playing any YouTube video! <a href=\"https://github.com/yt-dlp/yt-"
 "dlp/blob/master/supportedsites.md\">Supported sites (yt-dlp)</a>"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:778 src/izmaylovo/assets/control.ui:905
+#: src/izmaylovo/assets/control.ui:786 src/izmaylovo/assets/control.ui:913
 msgid "Hint"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:799
+#: src/izmaylovo/assets/control.ui:807
 msgid "Streaming"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:813
+#: src/izmaylovo/assets/control.ui:821
 msgid ""
 "<span size=\"x-large\"><b>Web Page</b></span>\n"
 "Set a web page as wallpaper"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:848
+#: src/izmaylovo/assets/control.ui:856
 msgid "<b>Web Page URL</b>"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:889
+#: src/izmaylovo/assets/control.ui:897
 msgid ""
 "💡\tCheck this website for some really amazing examples!\n"
 "\t<a href=\"https://alteredqualia.com/\">https://alteredqualia.com/</a>"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:921
+#: src/izmaylovo/assets/control.ui:929
 msgid "<b>Local Web Page</b>"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:935
+#: src/izmaylovo/assets/control.ui:943
 msgid "Alternately, you can choose a HTML file on your PC"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:998
+#: src/izmaylovo/assets/control.ui:1006
 msgid "Web Page"
 msgstr ""
 
-#: src/izmaylovo/assets/control.ui:1039
+#: src/izmaylovo/assets/control.ui:1047
 msgid "Language"
 msgstr ""
 
@@ -334,11 +349,15 @@ msgstr ""
 msgid "Videos"
 msgstr ""
 
+#: src/izmaylovo/gui/workshop.py:86
+msgid "Web wallpapers"
+msgstr ""
+
 #: src/izmaylovo/gui/workshop.py:131
 msgid "Choose the assets folder containing shaders and materials."
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:132 src/izmaylovo/gui/workshop.py:220
+#: src/izmaylovo/gui/workshop.py:132 src/izmaylovo/gui/workshop.py:234
 msgid "Select the folder containing the numbered Workshop folders."
 msgstr ""
 
@@ -360,49 +379,57 @@ msgstr ""
 msgid "If Flatpak cannot access the path, select it with the folder chooser."
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:207 src/izmaylovo/gui/workshop.py:222
-#: src/izmaylovo/gui/workshop.py:278
+#: src/izmaylovo/gui/workshop.py:207 src/izmaylovo/gui/workshop.py:236
+#: src/izmaylovo/gui/workshop.py:296
 msgid "Select the assets folder from Wallpaper Engine"
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:217
+#: src/izmaylovo/gui/workshop.py:231
 #, python-brace-format
-msgid "Scenes: {scenes}   ·   Videos: {videos}"
+msgid "Scenes: {scenes}   ·   Videos: {videos}   ·   Web: {web}"
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:235
+#: src/izmaylovo/gui/workshop.py:251
 msgid "Scene"
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:235
+#: src/izmaylovo/gui/workshop.py:251
 msgid "Video"
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:237
+#: src/izmaylovo/gui/workshop.py:253
+msgid "Web wallpaper"
+msgstr ""
+
+#: src/izmaylovo/gui/workshop.py:255
 msgid "3D scene"
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:268
+#: src/izmaylovo/gui/workshop.py:286
 msgid "Choose a wallpaper, then select a monitor."
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:270
+#: src/izmaylovo/gui/workshop.py:288
 msgid "Scene · silent playback · supports the live lock screen"
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:272
+#: src/izmaylovo/gui/workshop.py:290
 msgid "3D scene · experimental support for models, lighting and animation"
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:275
+#: src/izmaylovo/gui/workshop.py:293 src/izmaylovo/gui/workshop.py:304
 msgid ""
 "This scene could not be rendered. A still preview is shown. Apply to retry."
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:281
+#: src/izmaylovo/gui/workshop.py:299
 msgid "Scenes require X11 and the Izmaylovo scene renderer."
 msgstr ""
 
-#: src/izmaylovo/gui/workshop.py:283
+#: src/izmaylovo/gui/workshop.py:301
+msgid "Local web wallpaper · silent · supports the live lock screen"
+msgstr ""
+
+#: src/izmaylovo/gui/workshop.py:306
 msgid "Video · plays with your desktop video settings"
 msgstr ""

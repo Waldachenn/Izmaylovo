@@ -1,6 +1,7 @@
 """Use only synthetic projects and never touch the live Cinnamon session."""
 import json
 from pathlib import Path
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -8,7 +9,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from izmaylovo import workshop
-from izmaylovo.lock_player import command
+from izmaylovo.lock_player import command, WebJob
+from izmaylovo.player.web_resources import copy_local_storage
 
 
 class LockPlayerTests(unittest.TestCase):
@@ -68,6 +70,57 @@ class LockPlayerTests(unittest.TestCase):
             self.assertIn("-an", args)
             self.assertEqual(args[-1], str(self.root / self.name))
             self.assertFalse(env)
+
+    def test_web_project_uses_local_entry_and_lock_settings(self):
+        meta = self.folder / "project.json"
+        meta.write_text('{"type":"web","file":"index.html"}')
+        page = self.folder / "index.html"
+        page.touch()
+        job = self.launch(self.portal / "123/project.json", fps=14)
+        self.assertIsInstance(job, WebJob)
+        self.assertEqual(job.project.web_entry, page)
+        self.assertEqual(job.output, self.root / self.name)
+        self.assertEqual((job.width, job.height, job.fps), (1280, 534, 14))
+        with self.assertRaises(ValueError):
+            self.launch(meta)  # Only the selected portal path is authorized.
+        self.config["data_source"] = {"Default": str(page)}
+        with self.assertRaises(ValueError):
+            self.launch(page)
+        self.config["data_source"] = {"Default": str(meta)}
+        self.config["mode"] = "MODE_WEBPAGE"
+        with self.assertRaises(ValueError):
+            self.launch(meta)
+        self.config["mode"] = "MODE_VIDEO"
+        meta.write_text('{"type":"web","file":"https://example.org/index.html"}')
+        with self.assertRaises(ValueError):
+            self.launch(meta)
+
+    def test_web_storage_snapshot_is_private_and_includes_wal(self):
+        relative = Path("localstorage/izwall_project_0.localstorage")
+        original = self.root / "desktop"
+        private = self.root / "lock"
+        copy_local_storage(original, private)
+        self.assertFalse(private.exists())
+        (original / relative.parent).mkdir(parents=True)
+        (original / relative.parent / "other.localstorage").touch()
+        desktop = sqlite3.connect(original / relative)
+        self.addCleanup(desktop.close)
+        desktop.execute("PRAGMA journal_mode=WAL")
+        desktop.execute("CREATE TABLE settings (zoom INTEGER)")
+        desktop.execute("INSERT INTO settings VALUES (174)")
+        desktop.commit()
+        copy_local_storage(original, private)
+        self.assertEqual(list((private / relative.parent).iterdir()), [private / relative])
+        lock = sqlite3.connect(private / relative)
+        self.addCleanup(lock.close)
+        query = "SELECT zoom FROM settings"
+        self.assertEqual(lock.execute(query).fetchone(), (174,))
+        lock.execute("UPDATE settings SET zoom=110")
+        lock.commit()
+        self.assertEqual(desktop.execute(query).fetchone(), (174,))
+        desktop.execute("UPDATE settings SET zoom=150")
+        desktop.commit()
+        self.assertEqual(lock.execute(query).fetchone(), (110,))
 
     def test_speed_does_not_change_fps(self):
         video = self.videos / "video.mp4"

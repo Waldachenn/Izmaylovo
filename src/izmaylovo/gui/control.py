@@ -17,6 +17,7 @@ import yt_dlp
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 from pydbus import SessionBus
 
+from izmaylovo.workshop import workshop_link
 from izmaylovo.commons import (
     AUTOSTART_DESKTOP_PATH,
     CONFIG_KEY_BLUR_RADIUS,
@@ -33,6 +34,7 @@ from izmaylovo.commons import (
     CONFIG_KEY_LOCK_VIDEO,
     CONFIG_KEY_LOCK_THRESHOLD,
     CONFIG_KEY_DESKTOP_ICONS,
+    CONFIG_KEY_WEB_CLICKS,
     CONFIG_KEY_MUTE_WHEN_MAXIMIZED,
     CONFIG_KEY_PAUSE_WHEN_MAXIMIZED,
     CONFIG_KEY_STATIC_WALLPAPER,
@@ -190,6 +192,7 @@ class ControlPanel(Gtk.Application):
         statefuls = [
             ("lock_video", self.config[CONFIG_KEY_LOCK_VIDEO], self.on_lock_video),
             ("keep_desktop_icons", self.config[CONFIG_KEY_DESKTOP_ICONS], self.on_desktop_icons),
+            ("web_wallpaper_clicks", self.config[CONFIG_KEY_WEB_CLICKS], self.on_web_clicks),
             ("mute", self.config[CONFIG_KEY_MUTE], self.on_mute),
             ("autostart", self.is_autostart, self.on_autostart),
             (
@@ -217,6 +220,7 @@ class ControlPanel(Gtk.Application):
             self.add_action(action)
 
         self.builder.get_object("ToggleDesktopIcons").set_visible(supports_desktop_icons())
+        self.builder.get_object("ToggleWebClicks").set_visible(supports_desktop_icons())
         if is_wayland():
             self.builder.get_object("TogglePauseWhenMaximized").set_visible(False)
             self.builder.get_object("ToggleMuteWhenMaximized").set_visible(False)
@@ -445,6 +449,14 @@ class ControlPanel(Gtk.Application):
         if self.server is not None:
             self.server.keep_desktop_icons = enabled
 
+    def on_web_clicks(self, action, state):
+        enabled = state.get_boolean()
+        self.config[CONFIG_KEY_WEB_CLICKS] = enabled
+        self._save_config()
+        action.set_state(state)
+        if self.server is not None:
+            self.server.web_wallpaper_clicks = enabled
+
     def on_desktop_setting(self, spin, key):
         self.config[key] = spin.get_value_as_int()
         self._save_config()
@@ -554,8 +566,22 @@ class ControlPanel(Gtk.Application):
             return False
         return True
 
+    def _open_workshop_link(self, url):
+        item = workshop_link(url)
+        if not item:
+            return False
+        self.builder.get_object("stack1").set_visible_child_name("workshop")
+        if not self.workshop.show_item(item):
+            self._show_error(self.tr(
+                "Wallpaper {id} was not found. Subscribe in Steam, wait for the download, "
+                "then check the collection folder and refresh the list."
+            ).format(id=item))
+        return True
+
     def on_streaming_activate(self, entry: Gtk.Entry, *_):
-        url = entry.get_text()
+        url = entry.get_text().strip()
+        if self._open_workshop_link(url):
+            return
         if not self._check_yt_dlp(url):
             return
         logger.info(f"[GUI] Streaming: {url}")
@@ -568,7 +594,9 @@ class ControlPanel(Gtk.Application):
             self.server.stream(url)
 
     def on_web_page_activate(self, entry: Gtk.Entry, *_):
-        url = entry.get_text()
+        url = entry.get_text().strip()
+        if self._open_workshop_link(url):
+            return
         if not self._check_url(url):
             return
         logger.info(f"[GUI] Webpage: {url}")

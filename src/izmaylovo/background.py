@@ -56,7 +56,7 @@ def frame(directory, video, radius):
     from PIL import Image, ImageFilter
 
     path = Path(video).resolve(strict=True)
-    scene = workshop.is_scene(path)
+    scene = workshop.is_project(path)
     if scene:
         cached = workshop.snapshot(directory, path)
         if cached.exists():

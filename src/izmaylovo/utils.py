@@ -28,6 +28,7 @@ from izmaylovo.commons import (
     CONFIG_KEY_LOCK_VIDEO,
     CONFIG_KEY_LOCK_THRESHOLD,
     CONFIG_KEY_DESKTOP_ICONS,
+    CONFIG_KEY_WEB_CLICKS,
     CONFIG_KEY_MUTE_WHEN_MAXIMIZED,
     CONFIG_PATH,
     CONFIG_TEMPLATE,
@@ -438,6 +439,7 @@ class ConfigUtil:
                     missing = {
                         CONFIG_KEY_LANGUAGE, CONFIG_KEY_SPEED, CONFIG_KEY_DESKTOP_FPS, CONFIG_KEY_DESKTOP_THRESHOLD,
                         CONFIG_KEY_DESKTOP_ICONS, CONFIG_KEY_CINNAMON_BACKGROUND,
+                        CONFIG_KEY_WEB_CLICKS,
                         CONFIG_KEY_LOCK_VIDEO, CONFIG_KEY_LOCK_THRESHOLD, CONFIG_KEY_LOCK_FPS,
                     } - config.keys()
                     for key in missing:

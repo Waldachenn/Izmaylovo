@@ -208,6 +208,14 @@ All Contributors https://github.com/jeffshee/hidamari/graphs/contributors</prope
                     <property name="orientation">vertical</property>
                     <property name="spacing">6</property>
                     <child>
+                      <object class="GtkModelButton" id="ToggleWebClicks">
+                        <property name="no-show-all">True</property>
+                        <property name="action-name">app.web_wallpaper_clicks</property>
+                        <property name="text" translatable="yes">Interactive web wallpapers</property>
+                        <property name="tooltip-text" translatable="yes">Click buttons, drag sliders and scroll web wallpaper panels</property>
+                      </object>
+                    </child>
+                    <child>
                       <object class="GtkLabel">
                         <property name="visible">True</property>
                         <property name="label" translatable="yes">Desktop video</property>

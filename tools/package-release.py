@@ -65,6 +65,13 @@ def package(directory):
             "/files/share/locale/ru/LC_MESSAGES/izmaylovo.mo",
             "/files/share/licenses/izmaylovo/CREDITS.md",
         )
+        player = ROOT / "src/izmaylovo/player"
+        for module in [player / "desktop_clicks.py", *player.glob("web_*.py"), *player.glob("web_*.js")]:
+            installed = subprocess.check_output(
+                [*ostree, "cat", ref, f"/files/share/izmaylovo/izmaylovo/player/{module.name}"]
+            )
+            if installed != module.read_bytes():
+                raise SystemExit(f"Outdated web wallpaper module in Flatpak: {module.name}")
         for size in (32, 48, 64, 128, 256, 512):
             icon = f"icons/hicolor/{size}x{size}/apps/{APP}.png"
             installed = subprocess.check_output([*ostree, "cat", ref, f"/files/share/{icon}"])

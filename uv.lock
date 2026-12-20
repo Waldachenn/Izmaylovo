@@ -297,7 +297,7 @@ wheels = [
 
 [[package]]
 name = "izmaylovo"
-version = "1.0"
+version = "1.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "pillow" },

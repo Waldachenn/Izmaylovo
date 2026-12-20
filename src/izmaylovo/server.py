@@ -25,6 +25,7 @@ from izmaylovo.commons import (
     CONFIG_KEY_SPEED,
     CONFIG_KEY_DESKTOP_THRESHOLD,
     CONFIG_KEY_DESKTOP_ICONS,
+    CONFIG_KEY_WEB_CLICKS,
     CONFIG_KEY_MUTE_WHEN_MAXIMIZED,
     CONFIG_KEY_PAUSE_WHEN_MAXIMIZED,
     CONFIG_KEY_STATIC_WALLPAPER,
@@ -79,6 +80,7 @@ class IzmaylovoServer:
         <property name="is_playing" type="b" access="read"/>
         <property name="is_paused_by_user" type="b" access="readwrite"/>
         <property name="keep_desktop_icons" type="b" access="readwrite"/>
+        <property name="web_wallpaper_clicks" type="b" access="readwrite"/>
         <property name="is_static_wallpaper" type="b" access="readwrite"/>
         <property name="is_pause_when_maximized" type="b" access="readwrite"/>
         <property name="is_mute_when_maximized" type="b" access="readwrite"/>
@@ -407,6 +409,17 @@ class IzmaylovoServer:
         self.config[CONFIG_KEY_DESKTOP_ICONS] = enabled
         player = get_instance(DBUS_NAME_PLAYER)
         if player is not None:
+            player.reload_config()
+
+    @property
+    def web_wallpaper_clicks(self):
+        return self.config[CONFIG_KEY_WEB_CLICKS]
+
+    @web_wallpaper_clicks.setter
+    def web_wallpaper_clicks(self, enabled):
+        self.config[CONFIG_KEY_WEB_CLICKS] = enabled
+        player = get_instance(DBUS_NAME_PLAYER)
+        if player is not None and player.mode == MODE_VIDEO:
             player.reload_config()
 
     @property

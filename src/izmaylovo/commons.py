@@ -58,6 +58,7 @@ CONFIG_KEY_DATA_SOURCE = "data_source"
 CONFIG_KEY_MUTE = "is_mute"
 CONFIG_KEY_VOLUME = "audio_volume"
 CONFIG_KEY_DESKTOP_ICONS = "keep_desktop_icons"
+CONFIG_KEY_WEB_CLICKS = "web_wallpaper_clicks"
 CONFIG_KEY_CINNAMON_BACKGROUND = "sync_cinnamon_background"
 CONFIG_KEY_LANGUAGE = "language"
 CONFIG_KEY_SPEED = "playback_speed"
@@ -81,6 +82,7 @@ CONFIG_TEMPLATE = {
     CONFIG_KEY_MUTE: False,
     CONFIG_KEY_VOLUME: 50,
     CONFIG_KEY_DESKTOP_ICONS: True,
+    CONFIG_KEY_WEB_CLICKS: True,
     CONFIG_KEY_CINNAMON_BACKGROUND: True,
     CONFIG_KEY_LANGUAGE: "ru" if os.environ.get("LANG", "").startswith("ru") else "en",
     CONFIG_KEY_DESKTOP_FPS: 30,

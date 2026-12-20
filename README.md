@@ -10,19 +10,25 @@ When you maximize a window, Izmaylovo can pause just the wallpaper behind it. Yo
 
 ## Install
 
-[Download Izmaylovo 1.0 for x86-64](https://github.com/Waldachenn/Izmaylovo/releases/download/v1.0/Izmaylovo-1.0-Cinnamon.zip)
+[Download Izmaylovo 1.1.0 for x86-64](https://github.com/Waldachenn/Izmaylovo/releases/download/v1.1.0/Izmaylovo-1.1.0-Cinnamon.zip)
 
 Extract the ZIP and open a terminal in the extracted folder. With Flatpak and Flathub set up, run
 
 ```sh
-flatpak install --user --bundle ./Izmaylovo-1.0.flatpak
+flatpak install --user --or-update --bundle ./Izmaylovo-1.1.0.flatpak
 ```
 
 Open **Izmaylovo** from the applications menu. Click the folder icon, add a video and refresh the list. Right-click a wallpaper to choose a monitor.
 
-**Animated lock screen (optional).** On Cinnamon 6.8, run `/usr/bin/python3 cinnamon/install.py` from the same folder, then enable live wallpapers for the lock screen in Quick Settings.
+**Animated lock screen (optional).** On Cinnamon 6.8, run `/usr/bin/python3 cinnamon/install.py` from the same folder, then enable live wallpapers for the lock screen in Quick Settings. If you already have extension 0.6.1, just update the Flatpak and restart Izmaylovo.
 
-**Wallpaper Engine.** Open the Wallpaper Engine tab to find your Steam library. Scenes require the `assets` folder from your copy of Wallpaper Engine. Scene support is experimental. Some effects and 3D models may be missing.
+## Wallpaper Engine
+
+Open the **Wallpaper Engine** tab to find your Steam library. Subscribe to a wallpaper in Steam, wait for the download and refresh the list. You can search by Workshop URL, title or ID.
+
+**Web wallpapers** support buttons, sliders and scrolling on the desktop. Each project keeps its own settings. The lock screen uses a copy of those settings and hides standard controls. Only open projects you trust.
+
+Videos and web wallpapers work with just the project folder. Native scenes need the `assets` folder from your copy of Wallpaper Engine. Support is experimental and some effects or 3D models may be missing.
 
 ## About
 

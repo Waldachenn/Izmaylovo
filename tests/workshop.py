@@ -1,5 +1,6 @@
 """Small synthetic fixtures keep Workshop content out of the source tree."""
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -12,6 +13,7 @@ from model_scenes import encode, package, project as model_project
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from izmaylovo import workshop as we
 from izmaylovo.background import frame
+from izmaylovo.player.web_resources import entry_uri, open_resource, profile_key
 
 
 class WorkshopTests(unittest.TestCase):
@@ -40,7 +42,7 @@ class WorkshopTests(unittest.TestCase):
         (self.add("19", "video", "missing", "") / "project.json").write_text("{")
         projects = we.scan(self.library)
         self.assertEqual([p.source for p in projects], [video / "clip.MP4", scene / "project.json"])
-        self.assertEqual([we.is_scene(p.source) for p in projects], [False, True])
+        self.assertEqual([we.is_project(p.source) for p in projects], [False, True])
         self.assertEqual(projects[1].title, "Парк")
 
     def test_external_files_rejected(self):
@@ -51,6 +53,77 @@ class WorkshopTests(unittest.TestCase):
         folder = self.add("3", "video", "link.mp4", "")
         (folder / "link.mp4").symlink_to(outside)
         self.assertEqual(we.scan(self.library), [])
+
+    def test_web_project(self):
+        project = self.add("73", "Web", "site/index 1.HTML", "Clouds")
+        (project / "site").mkdir()
+        (project / "site/index 1.HTML").write_text("<html></html>")
+        meta = project / "project.json"
+        data = json.loads(meta.read_bytes())
+        data["general"] = {"properties": {
+            "wind": {"type": "slider", "value": 20}, "bad": None,
+            "local": {"type": "file", "value": "/home/file"},
+        }}
+        meta.write_text(json.dumps(data))
+        web, = we.scan(self.library)
+        self.assertFalse(web.scene)
+        self.assertEqual(web.source, meta)
+        self.assertEqual(entry_uri(web), "izwall://project/site/index%201.HTML")
+        self.assertEqual(web.web_properties, {"wind": {"value": 20}})
+        Image.new("RGB", (40, 30), "red").save(project / "preview.jpg")
+        with patch("izmaylovo.background.subprocess.run") as ffmpeg:
+            self.assertTrue(frame(self.root, meta, 0).is_file())
+            ffmpeg.assert_not_called()
+
+    def test_profiles_are_per_project_and_survive_updates(self):
+        projects = []
+        for folder in ("a", "b"):
+            directory = self.add(folder, "web", "index.html", "Same name")
+            (directory / "index.html").touch()
+            meta = directory / "project.json"
+            meta.write_text(json.dumps({**json.loads(meta.read_bytes()), "workshopid": "123"}))
+            projects.append(we.read_project(directory))
+        first, second = map(profile_key, projects)
+        self.assertNotEqual(first, second)
+        self.assertRegex(first, "^[a-f0-9]{64}$")
+        projects[0].web_entry.write_text("updated")
+        projects[0].source.write_text('{"title":"Updated","type":"web","file":"index.html"}')
+        self.assertEqual(profile_key(we.read_project(self.library / "a")), first)
+
+    def test_invalid_web_entries(self):
+        for i, bad in enumerate(("../other.html", "/other.html", "https://example.org",
+                                 "missing.html", "run.exe", "data:abc.html", "bad\0.html")):
+            folder = self.add(str(i), "web", bad, "invalid")
+            (folder / "run.exe").touch()
+        self.assertEqual(we.scan(self.library), [])
+
+    def test_local_resources(self):
+        project = self.add("web", "web", "index.html", "Clouds")
+        (project / "js").mkdir()
+        (project / "js/clouds.js").write_bytes(b"test")
+        (project / "redirect").symlink_to(self.root, target_is_directory=True)
+        (project / "outside").symlink_to(self.root / "private")
+        (self.root / "private").touch()
+        fd, size, mime = open_resource(project, "izwall://project/js/clouds.js?v=3")
+        with os.fdopen(fd, "rb") as stream:
+            self.assertEqual(stream.read(), b"test")
+        self.assertEqual((size, mime), (4, "text/javascript"))
+        for name in ("%2e%2e/%2e%2e/private", "js/../project.json", "outside",
+                     "redirect/private", "%2fetc/passwd", "js", "a%00b", "js%5Cclouds.js"):
+            with self.subTest(name=name), self.assertRaises((ValueError, OSError)):
+                open_resource(project, "izwall://project/" + name)
+        for uri in ("file:///etc/passwd", "izwall://other/project.json", "https://example.org/"):
+            with self.assertRaises(ValueError):
+                open_resource(project, uri)
+
+    def test_workshop_links(self):
+        url = "https://steamcommunity.com/sharedfiles/filedetails/?id=3811917786"
+        self.assertEqual(we.workshop_link(url + "&l=russian"), "3811917786")
+        self.assertEqual(we.workshop_link(url.replace("sharedfiles", "workshop")), "3811917786")
+        for wrong in (url + "&id=99", url + "../", url.replace(".com", ".com.evil"),
+                      "file:///sharedfiles/filedetails/?id=1", "https://steamcommunity.com/",
+                      "https://steamcommunity.com/sharedfiles/filedetails/?id="):
+            self.assertIsNone(we.workshop_link(wrong))
 
     def test_workshop_id_is_independent_of_directory_name(self):
         scene = self.add("renamed", "Scene", "scene.json", "Saturn")

@@ -22,6 +22,7 @@ from izmaylovo.commons import (
     CONFIG_DIR,
     CONFIG_KEY_DATA_SOURCE,
     CONFIG_KEY_DESKTOP_FPS,
+    CONFIG_KEY_WEB_CLICKS,
     CONFIG_KEY_SPEED,
     CONFIG_KEY_FADE_DURATION_SEC,
     CONFIG_KEY_FADE_INTERVAL,
@@ -38,14 +39,17 @@ from izmaylovo.commons import (
 )
 from izmaylovo.menu import build_menu
 from izmaylovo.player.base_player import BasePlayer
+from izmaylovo.player.desktop_clicks import DesktopClicks
 from izmaylovo.player.scene import SceneWindow
-from izmaylovo.workshop import is_scene
+from izmaylovo.player.web_scene import WebSceneWindow
+from izmaylovo import workshop
 from izmaylovo.player.visibility import covered_monitors, playback_target
 from izmaylovo.utils import (
     ActiveHandler,
     is_flatpak,
     is_gnome,
     is_wayland,
+    supports_desktop_icons,
 )
 from izmaylovo.yt_utils import get_best_audio, get_formats, get_optimal_video
 
@@ -400,12 +404,19 @@ class VideoPlayer(BasePlayer):
         self.targets = {}
         self.is_paused_by_user = False
         self.screen_locked = False
+        self.desktop_clicks = None
 
     def new_window(self, gdk_monitor):
         rect = gdk_monitor.get_geometry()
         if self.mode == MODE_VIDEO:
             source = self.data_source.get(gdk_monitor.get_model()) or self.data_source["Default"]
-            if is_scene(source):
+            if workshop.is_project(source):
+                try:
+                    project = workshop.read_project(pathlib.Path(source).parent)
+                    if project and project.web_entry:
+                        return WebSceneWindow(project, self, gdk_monitor)
+                except (OSError, ValueError, RecursionError, RuntimeError) as error:
+                    logger.warning("Cannot read Workshop descriptor: %s", error)
                 return SceneWindow(source, self)
         return PlayerWindow(
             gdk_monitor.get_model(), rect.width, rect.height,
@@ -420,6 +431,7 @@ class VideoPlayer(BasePlayer):
         self.targets.pop(monitor, None)
         self.covered.discard(monitor)
         super()._on_monitor_removed(display, monitor, *args)
+        self._sync_clicks()
 
     def reload_config(self):
         super().reload_config()
@@ -454,7 +466,7 @@ class VideoPlayer(BasePlayer):
                 continue
             self.targets[monitor] = target
             logger.info("Desktop %s: %s", monitor.get_model(), target)
-            if isinstance(window, SceneWindow):
+            if isinstance(window, (SceneWindow, WebSceneWindow)):
                 window.set_paused(target == "pause")
                 continue
             fade = dict(fade_duration_sec=self.config[CONFIG_KEY_FADE_DURATION_SEC],
@@ -465,6 +477,33 @@ class VideoPlayer(BasePlayer):
                 window.volume_fade(0 if target == "mute" else self.volume, **fade)
             else:
                 window.play_fade(0 if target == "mute" else self.volume, **fade)
+        self._sync_clicks()
+
+    def _sync_clicks(self):
+        enabled = self.config[CONFIG_KEY_WEB_CLICKS]
+        active = False
+        for window in self.windows.values():
+            if isinstance(window, WebSceneWindow) and window.view:
+                window.view.set_sensitive(enabled and not window.paused)
+                active |= window.view.get_sensitive()
+        if active and supports_desktop_icons():
+            if self.desktop_clicks is None:
+                self.desktop_clicks = DesktopClicks(self._desktop_target)
+        elif self.desktop_clicks is not None:
+            self.desktop_clicks.close()
+            self.desktop_clicks = None
+
+    def _desktop_target(self, x, y):
+        for window in self.windows.values():
+            if isinstance(window, WebSceneWindow) and window.contains_point(x, y):
+                return window.desktop_input
+        return None
+
+    def do_shutdown(self):
+        if self.desktop_clicks is not None:
+            self.desktop_clicks.close()
+            self.desktop_clicks = None
+        super().do_shutdown()
 
     @property
     def mode(self):
@@ -481,10 +520,10 @@ class VideoPlayer(BasePlayer):
         if self.mode == MODE_VIDEO:
             sizes = {}
             for monitor, window in self.windows.items():
-                if isinstance(window, SceneWindow):
+                if isinstance(window, (SceneWindow, WebSceneWindow)):
                     continue
                 source = data_source.get(monitor.get_model()) or data_source["Default"]
-                if not source or is_scene(source):
+                if not source or workshop.is_project(source):
                     continue
                 if source not in sizes:
                     try:
@@ -540,7 +579,7 @@ class VideoPlayer(BasePlayer):
         # Prime all new media with a frame before applying per-monitor pause.
         self.targets.clear()
         for monitor, window in self.windows.items():
-            if isinstance(window, SceneWindow):
+            if isinstance(window, (SceneWindow, WebSceneWindow)):
                 window.set_paused(False)
             else:
                 window.play_fade(self.volume, self.config[CONFIG_KEY_FADE_DURATION_SEC],
@@ -558,7 +597,7 @@ class VideoPlayer(BasePlayer):
             self.window_handler = WindowHandler(self._on_window_state_changed)
 
         if (self.config[CONFIG_KEY_STATIC_WALLPAPER] and self.mode == MODE_VIDEO
-                and not is_scene(data_source["Default"])):
+                and not workshop.is_project(data_source["Default"])):
             self.set_static_wallpaper()
         else:
             self.set_original_wallpaper()

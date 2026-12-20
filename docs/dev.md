@@ -14,6 +14,14 @@ Izmaylovo can be built using two methods: "Build and Install" and "Build as Flat
 
 > Common dev tasks (environment setup, running, linting, building, translations, and Flatpak) are wrapped in the top-level `Makefile`. Run `make help` for the list.
 
+## Workshop web wallpapers
+
+The Workshop tab recognizes local `type: web` projects by their HTML entry in `project.json`. WebKitGTK 4.1 serves files through the project-local `izwall` scheme. Every resolved project directory has its own website data store. The desktop input bridge runs in a separate JavaScript world. Under Cinnamon X11 it receives pointer events from the background of Nemo's desktop.
+
+The lock helper opens a muted offscreen web view with a disposable copy of that project's WebKit local storage. It skips the desktop input bridge and sends RGB frames to Cinnamon through the existing file protocol. The helper has no network access. The extension stays at 0.6.1.
+
+Run the Meson tests with Node.js available to include the web scripts. With a trusted local project, change a slider, switch wallpapers and return. Check the saved value after a restart. On the lock screen check animation, hidden HTML controls and normal unlock. Verify that unlocking leaves the desktop settings intact. Buttons drawn inside a canvas may still be visible.
+
 ## Wallpaper Engine scenes on X11
 
 The Flatpak module [scene.json](../pkgs/flatpak/scene.json) pins linux-wallpaperengine and its build dependencies. It applies [embedded.patch](../pkgs/scene/embedded.patch) and replaces the upstream root CMake file with [our scene target](../pkgs/scene/CMakeLists.txt). This builds `izmaylovo-scene` without Chromium or the upstream video player. Local Meson builds can use the same executable from `PATH`. Video projects use Izmaylovo's VLC player.

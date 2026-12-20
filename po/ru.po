@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Izmaylovo 1.0\n"
+"Project-Id-Version: Izmaylovo 1.1.0\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: ru\n"
@@ -14,6 +14,12 @@ msgstr "Значки поверх обоев (Cinnamon)"
 
 msgid "Keep Nemo icons above live wallpapers on X11"
 msgstr "Оставлять значки Nemo поверх живых обоев в сеансе X11"
+
+msgid "Interactive web wallpapers"
+msgstr "Интерактивные веб-обои"
+
+msgid "Click buttons, drag sliders and scroll web wallpaper panels"
+msgstr "Нажимать кнопки, двигать ползунки и прокручивать панели веб-обоев"
 
 msgid "Autostart after login"
 msgstr "Запускать при входе"
@@ -210,8 +216,20 @@ msgstr "Выберите папку assets с каталогами shaders и ma
 msgid "Select the assets folder from Wallpaper Engine"
 msgstr "Укажите папку assets из Wallpaper Engine"
 
-msgid "Scenes: {scenes}   ·   Videos: {videos}"
-msgstr "Сцен — {scenes}   ·   Видео — {videos}"
+msgid "Scenes: {scenes}   ·   Videos: {videos}   ·   Web: {web}"
+msgstr "Сцен — {scenes}   ·   Видео — {videos}   ·   Веб-сцен — {web}"
+
+msgid "Web wallpapers"
+msgstr "Веб-сцены"
+
+msgid "Web wallpaper"
+msgstr "Веб-сцена"
+
+msgid "Local web wallpaper · silent · supports the live lock screen"
+msgstr "Веб-сцена без звука · поддерживает анимацию на экране блокировки"
+
+msgid "Wallpaper {id} was not found. Subscribe in Steam, wait for the download, then check the collection folder and refresh the list."
+msgstr "Обои {id} не найдены. Подпишитесь на них в Steam, дождитесь загрузки, проверьте папку коллекции и обновите список."
 
 msgid "Select the folder containing the numbered Workshop folders."
 msgstr "Выберите каталог с пронумерованными папками обоев из мастерской Steam."

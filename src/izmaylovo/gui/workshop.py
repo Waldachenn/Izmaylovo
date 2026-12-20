@@ -40,7 +40,7 @@ class WorkshopTab(Gtk.Box):
         self.pack_start(header, False, False, 0)
         filters = Gtk.Box(spacing=8)
         self.search = Gtk.SearchEntry()
-        self.search.connect("search-changed", self._filter)
+        self.search.connect("changed", self._filter)
         self.kind = Gtk.ComboBoxText()
         self.kind.connect("changed", self._filter)
         filters.pack_start(self.search, True, True, 0)
@@ -83,7 +83,7 @@ class WorkshopTab(Gtk.Box):
         self.search.set_placeholder_text(tr("Search wallpapers"))
         current = self.kind.get_active()
         self.kind.remove_all()
-        for item in (tr("All wallpapers"), tr("Scenes"), tr("Videos")):
+        for item in (tr("All wallpapers"), tr("Scenes"), tr("Videos"), tr("Web wallpapers")):
             self.kind.append_text(item)
         self.kind.set_active(max(0, current))
         self.apply.set_label(tr("Apply"))
@@ -207,6 +207,19 @@ class WorkshopTab(Gtk.Box):
                                      self.panel.tr("Select the assets folder from Wallpaper Engine"))
         self._filter()
 
+    def show_item(self, item_id):
+        """Find a subscription locally before offering to run its scripts."""
+        self.kind.set_active(0)
+        self.search.set_text(item_id)
+        self.reload()
+        for row in self.view.get_model():
+            project = self.projects[row[3]]
+            if item_id in (project.workshop_id, project.source.parent.name):
+                self.view.select_path(row.path)
+                self.view.scroll_to_path(row.path, False, 0, 0)
+                return True
+        return False
+
     def _filter(self, *_):
         if not self.loaded or self.kind.get_active() == -1:
             return
@@ -214,25 +227,30 @@ class WorkshopTab(Gtk.Box):
             GLib.source_remove(self.pending)
         tr = self.panel.tr
         scene_count = sum(p.scene for p in self.projects)
-        text = tr("Scenes: {scenes}   ·   Videos: {videos}").format(
-            scenes=scene_count, videos=len(self.projects) - scene_count)
+        web_count = sum(p.web_entry is not None for p in self.projects)
+        text = tr("Scenes: {scenes}   ·   Videos: {videos}   ·   Web: {web}").format(
+            scenes=scene_count, videos=len(self.projects) - scene_count - web_count, web=web_count)
         if not self.projects:
             text = tr("Select the folder containing the numbered Workshop folders.")
         elif scene_count and not self.resources:
             text += "   ·   " + tr("Select the assets folder from Wallpaper Engine")
         self.summary.set_text(text)
-        term = self.search.get_text().strip().casefold()
+        text_query = self.search.get_text().strip()
+        term = workshop.workshop_link(text_query) or text_query.casefold()
         kind = self.kind.get_active()
         model = Gtk.ListStore(GdkPixbuf.Pixbuf, str, str, int)
         self.view.set_model(model)
         placeholder = Gtk.IconTheme.get_default().load_icon("image-x-generic", 80, 0)
         for i, project in enumerate(self.projects):
-            if kind and (kind == 1) != project.scene:
+            category = 1 if project.scene else (3 if project.web_entry else 2)
+            if kind and kind != category:
                 continue
             keywords = (project.title, project.workshop_id, project.source.parent.name)
             if term not in " ".join(keywords).casefold():
                 continue
             label = tr("Scene") if project.scene else tr("Video")
+            if project.web_entry:
+                label = tr("Web wallpaper")
             if project.has_models:
                 label = tr("3D scene")
             name = project.title if len(project.title) < 39 else project.title[:36] + "…"
@@ -279,6 +297,11 @@ class WorkshopTab(Gtk.Box):
             elif is_wayland() or not workshop.renderer():
                 enabled = False
                 hint = tr("Scenes require X11 and the Izmaylovo scene renderer.")
+        elif project and project.web_entry:
+            hint = tr("Local web wallpaper · silent · supports the live lock screen")
+            status = workshop.snapshot(Path(CONFIG_DIR) / "backgrounds", project.source)
+            if status.with_suffix(".failed").exists():
+                hint = tr("This scene could not be rendered. A still preview is shown. Apply to retry.")
         elif project:
             hint = tr("Video · plays with your desktop video settings")
         self.hint.set_text(hint)
